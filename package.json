@@ -1,0 +1,11 @@
+{
+  "name": "synkaeon-studio",
+  "private": true,
+  "packageManager": "pnpm@12.30.1",
+  "scripts": {
+    "dev": "pnpm --filter @synkaeon/web dev",
+    "build": "pnpm --filter @synkaeon/web build",
+    "preview": "pnpm --filter @synkaeon/web preview",
+    "check": "pnpm --filter @synkaeon/web check"
+  }
+}
