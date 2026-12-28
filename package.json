@@ -7,6 +7,7 @@
     "build": "pnpm --filter @synkaeon/web build",
     "preview": "pnpm --filter @synkaeon/web preview",
     "showcase": "pnpm build && pnpm --filter @synkaeon/web exec node scripts/showcase.mjs",
-    "check": "pnpm --filter @synkaeon/web check"
+    "check": "pnpm --filter @synkaeon/web check",
+    "test": "pnpm build && pnpm --filter @synkaeon/web test"
   }
 }

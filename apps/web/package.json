@@ -6,7 +6,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "test": "node tests/showcase.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.11",
