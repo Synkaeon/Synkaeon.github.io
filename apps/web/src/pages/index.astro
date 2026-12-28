@@ -1,0 +1,162 @@
+---
+import { getImage } from 'astro:assets';
+import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, ChevronDown, CodeXml, FlaskConical, Menu, Moon, Smartphone, Sun, X } from 'lucide-react';
+import font from '@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-wght-normal.woff2?url';
+import { community, devices, github, palettes } from '../data';
+import Brand from '../components/Brand.astro';
+import Github from '../components/Github.astro';
+import Swatches from '../components/Swatches.astro';
+import { Phones } from '../components/Phone';
+import Orbit from '../components/Orbit.astro';
+import FeatureArt from '../components/FeatureArt.astro';
+import Lab from '../components/Lab.astro';
+import art from '../assets/fold.png';
+import '../styles/site.css';
+
+const wallpaper = await getImage({src: art, width: 624, widths: [360, 624], format: 'webp', quality: 86});
+const links = [['Home', 'home'], ['Devices', 'devices'], ['Synk Lab', 'synk-lab']];
+const features = [
+  { title: 'Synk Lab', kind: 'lab', description: 'Make Android your own.', url: '#synk-lab' },
+  { title: 'Android 17', kind: 'android', description: 'Built on Android 17 QPR2.', url: '#development' },
+  { title: 'Open source', kind: 'source', description: 'Explore the code on GitHub.', url: github },
+];
+---
+<!doctype html>
+<html lang="en" data-color="Violet" data-mode="dark">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Synkaeon — Android, in sync.</title>
+    <meta name="description" content="Explore Synkaeon, a custom Android ROM. Try Synk Lab's colors and clock styles and see which devices are in development."/>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml"/>
+    <link rel="preload" as="font" type="font/woff2" href={font} crossorigin/>
+    <style is:inline set:html={palettes.map(p => p.rules).join('')} />
+    <script define:vars={{ colors: palettes.map(p => p.name) }}>
+      try {
+        const root = document.documentElement;
+        const color = localStorage.getItem('synk:color');
+        if (colors.includes(color)) root.dataset.color = color;
+        if (localStorage.getItem('synk:mode') === 'light') root.dataset.mode = 'light';
+      } catch {}
+    </script>
+  </head>
+  <body id="home">
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="shell site-head">
+      <Brand />
+      <nav aria-label="Main" id="navigation">
+        {links.map(([text, id])=> <a href={'#'+id} aria-current={id==='home'?'page':undefined}>{text}</a>)}
+        <details class="community">
+          <summary>Community <ChevronDown size={16} /></summary>
+          <div class="community-list">
+            {community.map(link=> <a href={link.href} target="_blank" rel="noopener">{link.name} <ArrowUpRight size={16}/></a>)}
+          </div>
+        </details>
+      </nav>
+      <div class="head-actions flex items-center gap-3">
+        <button class="icon-button mode-button" type="button" aria-label="Switch to light mode" title="Switch to light mode">
+          <Sun size={22} className="sun" /><Moon size={22} className="moon" />
+        </button>
+        <a class="github" href={github} target="_blank" rel="noopener" aria-label="Synkaeon on GitHub"><Github /><span>GitHub</span><ArrowUpRight size={17} /></a>
+        <button class="icon-button menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navigation">
+          <Menu className="hamburger" /><X className="close" />
+        </button>
+      </div>
+    </header>
+
+    <main id="content">
+      <section class="shell hero" aria-labelledby="headline">
+        <div class="intro">
+          <a href="#development" class="badge" data-dialog="development">
+            <svg viewBox="0 0 36 22" width="22" height="16" aria-hidden="true">
+              <path d="M1 21C2.7.8 33.3.8 35 21Z" fill="currentColor" />
+              <path d="M9.5 8 6 2M26.5 8 30 2" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"/>
+              <circle cx="10" cy="15" r="1.7"/><circle cx="26" cy="15" r="1.7"/>
+            </svg>
+            Android 17 <i></i><span>In development</span>
+          </a>
+          <h1 id="headline">Android,<br/><em>in sync.</em></h1>
+          <p>Synkaeon is a custom Android ROM that pairs a clean interface with deep customization for everyday use.</p>
+          <div class="hero-actions flex items-center flex-wrap gap-4">
+            <a href="#devices" class="btn primary"><Smartphone size={21} />Browse devices</a>
+            <a href="#synk-lab" class="btn secondary"><FlaskConical size={21} />Explore Synk Lab</a>
+          </div>
+        </div>
+        <div class="showcase">
+          <div class="scene" role="img" aria-label="Concept previews of the Synkaeon lock screen and Quick Settings panel">
+            <Orbit />
+            <Phones wallpaper={wallpaper.src} srcSet={wallpaper.srcSet.attribute} />
+          </div>
+          <Swatches group="hero-color" />
+        </div>
+      </section>
+
+      <section class="shell features grid grid-cols-1 md:grid-cols-3 gap-4" aria-label="Highlights">
+        {features.map(({title, kind, description, url})=> (
+          <a class={'feature '+kind} href={url} data-dialog={kind==='android'?'development':undefined}>
+            <FeatureArt kind={kind} />
+            <h2>{title}</h2>
+            <p>{description}</p>
+            <span class="feature-link">
+              {kind==='lab' ? <ArrowDown size={22}/> : kind==='source' ? <ArrowUpRight size={22}/> : <ArrowRight size={22}/>}
+            </span>
+          </a>
+        ))}
+      </section>
+
+      <Lab />
+
+      <section id="devices" class="shell content-section">
+        <h2>Devices</h2>
+        <p>These devices are in development. Public builds aren’t available yet.</p>
+        <div class="device-list">
+          {devices.map((device) => (
+            <button type="button" data-dialog={device.code} aria-haspopup="dialog">
+              <span class="device-icon"><Smartphone /></span>
+              <span class="device-name">{device.name}{device.alias && <small>{device.alias}</small>}</span>
+              <span class="codename">{device.code}</span>
+              <span class="status">Bring-up</span>
+              <ArrowRight size={21}/>
+            </button>
+          ))}
+        </div>
+      </section>
+    </main>
+    <footer class="shell">
+      <Brand placement="footer" />
+      <div class="footer-links">
+        {community.map(link=> <a href={link.href}>{link.name}</a>)}
+        <a href={github}>GitHub</a>
+      </div>
+      <div class="developer-credit">
+        <CodeXml size={18} aria-hidden="true"/>
+        <span>Website developer</span>
+        <a href="https://delroy-pires.vercel.app/" target="_blank" rel="noopener">
+          Deruroi <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+      </div>
+      <a href="#home" class="icon-button back-top" aria-label="Back to top" title="Back to top">
+        <ArrowUp size={20} aria-hidden="true"/>
+      </a>
+    </footer>
+    <dialog id="development" aria-labelledby="android-title">
+      <form method="dialog"><button class="icon-button" aria-label="Close"><X /></button></form>
+      <div class="eyebrow">In development</div>
+      <h2 id="android-title">Android 17 QPR2</h2>
+      <p>Synkaeon’s <strong>cnb</strong> branch is based on Android 17 QPR2. The first devices are still being prepared for testing.</p>
+      <p>The screens on this site are interactive design previews. The final interface may change before release.</p>
+      <a class="btn primary" href={github+'/manifest/tree/cnb'}>View source manifest <ArrowUpRight size={18}/></a>
+    </dialog>
+    {devices.map(({code, name, alias})=> (
+      <dialog id={code} aria-labelledby={code+'-title'}>
+        <form method="dialog"><button class="icon-button" aria-label="Close"><X /></button></form>
+        <div class="eyebrow">{code} · Android 17</div>
+        <h2 id={code+'-title'}>{name}</h2>
+        {alias && <div class="alias">{alias}</div>}
+        <p>Device bring-up is in progress. The team is adapting Synkaeon to this phone’s hardware. No public build is available yet.</p>
+        <a class="btn primary" href={'https://github.com/Synkaeon-Devices/device_xiaomi_'+code}>View device source <ArrowUpRight size={18}/></a>
+      </dialog>
+    ))}
+    <script src="../site.ts"></script>
+  </body>
+</html>
