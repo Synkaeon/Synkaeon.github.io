@@ -1,0 +1,36 @@
+---
+import { ArrowUpRight } from 'lucide-react';
+import Swatches from './Swatches.astro';
+import { github } from '../data';
+const settings = [
+  { name: 'clock', label: 'Lock screen clock', options: ['Bold', 'Thin', 'Compact'] },
+  { name: 'tiles', label: 'Quick Settings tiles', options: ['Classic', 'Round', 'Compact'] },
+];
+---
+<section id="synk-lab" class="shell content-section">
+  <div class="lab-copy">
+    <div class="lab-heading">
+      <h2>Synk Lab</h2>
+      <p>Preview a new look for your lock screen and Quick Settings.</p>
+    </div>
+    <div class="lab-controls">
+      <div class="lab-label">Accent color</div>
+      <Swatches group="lab-color" />
+      {settings.map(({name, label, options})=> (
+        <fieldset class="segments">
+          <legend class="lab-label">{label}</legend>
+          {options.map((option, index)=>(
+            <label>
+              <input type="radio" name={name} value={option.toLowerCase()} checked={index===0} />
+              <span>{option}</span>
+            </label>
+          ))}
+        </fieldset>
+      ))}
+    </div>
+    <a href={github+'/packages_apps_SynkLab'}>View Synk Lab on GitHub <ArrowUpRight size={18}/></a>
+  </div>
+  <div class="lab-preview" aria-label="Synk Lab concept preview" role="img">
+    <div class="lab-phones"></div>
+  </div>
+</section>
