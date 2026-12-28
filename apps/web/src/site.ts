@@ -3,20 +3,32 @@ const get = <T extends HTMLElement = HTMLElement>(selector: string) => document.
 const toggle = get('.mode-button');
 const colors = document.querySelectorAll<HTMLInputElement>('.swatches input');
 
-function store(key: string, value: string) {
-  try { localStorage.setItem('synk:' + key, value); } catch { /* Private storage can be unavailable. */ }
+function store(key: string, value: string | null) {
+  try {
+    if (value === null) localStorage.removeItem('synk:' + key);
+    else localStorage.setItem('synk:' + key, value);
+  } catch { /* Private storage can be unavailable. */ }
 }
 
+const systemLight = matchMedia('(prefers-color-scheme: light)');
+const systemMode = () => systemLight.matches ? 'light' : 'dark';
+
 function syncMode() {
+  if (!root.hasAttribute('data-manual-mode')) root.dataset.mode = systemMode();
   const label = root.dataset.mode === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
   toggle.setAttribute('aria-label', label);
   toggle.title = label;
 }
 
 syncMode();
+systemLight.addEventListener('change', syncMode);
 toggle.addEventListener('click', () => {
-  root.dataset.mode = root.dataset.mode === 'light' ? 'dark' : 'light';
-  store('mode', root.dataset.mode);
+  const next = root.dataset.mode === 'light' ? 'dark' : 'light';
+  // Switching back to the current system color also restores automatic changes.
+  const manual = next !== systemMode();
+  root.toggleAttribute('data-manual-mode', manual);
+  root.dataset.mode = next;
+  store('mode', manual ? next : null);
   syncMode();
 });
 
@@ -83,7 +95,19 @@ document.addEventListener('focusin', event => {
 document.addEventListener('click', e => {
   if (!(e.target instanceof Element)) return;
   if (!community.contains(e.target)) community.open = false;
-  if (e.target.closest('a') || !e.target.closest('.site-head')) setMenu(false);
+  const link = e.target.closest<HTMLAnchorElement>('a');
+  if (link || !e.target.closest('.site-head')) setMenu(false);
+
+  // Two different links can point at the same fragment. Revisit it even when
+  // the browser coalesces consecutive smooth scrolls to the same destination.
+  if (link?.hash && link.href === location.href && !e.defaultPrevented &&
+      !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+    const section = document.getElementById(link.hash.slice(1));
+    if (section) {
+      e.preventDefault();
+      requestAnimationFrame(() => section.scrollIntoView());
+    }
+  }
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;

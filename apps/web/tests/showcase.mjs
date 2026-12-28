@@ -19,9 +19,35 @@ const audit = async (page, name) => {
   issues.push(...violations.map(v => [name, ...v]));
 };
 
+async function waitForSection(page, hash) {
+  await page.waitForFunction(hash => {
+    const section = document.querySelector(hash);
+    const top = section.getBoundingClientRect().top;
+    const margin = parseFloat(getComputedStyle(section).scrollMarginTop);
+    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+    return location.hash === hash && (Math.abs(top - margin) < 1 || (atEnd && top < innerHeight));
+  }, hash).catch(async error => {
+    const position = await page.evaluate(hash => ({
+      fragment: location.hash, scrollY, top: document.querySelector(hash).getBoundingClientRect().top,
+    }), hash);
+    throw new Error(`Navigation to ${hash} did not settle: ${JSON.stringify(position)}`, { cause: error });
+  });
+  // Don't interrupt the last frame with Playwright's automatic scroll to the next link.
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
+
+const geometry = locator => locator.evaluate(el => {
+  const { x, y, width, height } = el.getBoundingClientRect();
+  return { x, y, width, height, scrollY };
+});
+
 try {
-  browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' });
-  const page = await browser.newPage({ viewport: {width: 1366, height: 768} });
+  // Headless Chrome normally hides the scrollbar, masking scroll-lock layout shifts.
+  browser = await chromium.launch({
+    channel: process.env.CHROME_CHANNEL || 'chrome',
+    ignoreDefaultArgs: ['--hide-scrollbars'],
+  });
+  const page = await browser.newPage({ viewport: {width: 1366, height: 768}, colorScheme: 'dark' });
   page.setDefaultTimeout(5000);
   page.on('pageerror', err => issues.push(err.message));
   page.on('response', res => { if (res.status() >= 400) issues.push([res.status(), res.url()]); });
@@ -40,7 +66,12 @@ try {
   assert.equal(footprint.externalJS, 0);
   assert.ok(footprint.inlineJS < 5000);
   assert.ok(await page.locator('.scene .wallpaper').evaluate(img => img.naturalWidth > 0));
+  await page.waitForSelector('html[data-mode=dark]');
   await audit(page, 'dark');
+  await page.emulateMedia({colorScheme: 'light'});
+  await page.waitForSelector('html[data-mode=light]');
+  await page.emulateMedia({colorScheme: 'dark'});
+  await page.waitForSelector('html[data-mode=dark]');
   await page.click('.mode-button');
   await page.click('.showcase [title=Mint]');
   await page.reload({ waitUntil: 'networkidle' });
@@ -50,17 +81,35 @@ try {
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.community[open]').count(), 0);
   await page.click('.hero-actions .secondary');
+  await waitForSection(page, '#synk-lab');
   await page.waitForSelector('#synk-lab .phones');
   await page.click('[name=clock][value=compact] + span');
   await page.click('[name=tiles][value=round] + span');
   await page.waitForSelector('html[data-clock=compact][data-tiles=round]');
   await audit(page, 'light');
-  for (const id of ['development','marble','raphael','venus']) {
-    await page.locator('[data-dialog='+id+']').first().click();
+  for (const link of ['.feature.android', '.badge']) {
+    await page.click(link);
+    await waitForSection(page, '#development');
+    assert.equal(await page.locator('dialog[open]').count(), 0);
+  }
+  await page.click('.hero-actions .primary');
+  await waitForSection(page, '#devices');
+  for (const id of ['marble','raphael','venus']) {
+    const row = page.locator('[data-dialog='+id+']');
+    const before = await geometry(row);
+    await row.hover();
+    await page.mouse.down();
+    await row.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+    assert.deepEqual(await geometry(row), before);
+    await page.mouse.up();
     const dialog = page.locator('dialog[open]');
     assert.equal(await dialog.getAttribute('id'), id);
-    await page.keyboard.press('Escape');
-    await dialog.waitFor({state:'hidden'});
+    assert.deepEqual(await geometry(row), before);
+    if (id === 'marble') await dialog.locator('button').click();
+    else if (id === 'raphael') await page.mouse.click(10, 10);
+    else await page.keyboard.press('Escape');
+    await page.locator('dialog#'+id).waitFor({state: 'hidden'});
+    assert.deepEqual(await geometry(row), before);
   }
 
   for (const width of [1920, 1440, 1280, 1024, 900, 841, 768, 412, 390, 360, 320]) {
@@ -77,6 +126,7 @@ try {
   assert.equal(await page.locator('nav a:focus').count(), 1);
   await page.click('nav a[href="#devices"]');
   assert.equal(await page.locator('nav').isVisible(), false);
+  await waitForSection(page, '#devices');
   await page.click('[data-dialog=marble]');
   await audit(page, 'mobile dialog');
   await page.click('#marble button');
@@ -90,17 +140,26 @@ try {
   await page.click('.showcase [title=Peach]');
   await page.waitForSelector('html[data-color=Peach]');
   await page.click('.hero-actions .primary');
+  await waitForSection(page, '#devices');
   await page.click('[data-dialog=venus]');
   await page.waitForSelector('dialog#venus[open]');
   await page.keyboard.press('Escape');
   await client.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   assert.equal(await page.locator('html.effects').count(), 0);
-  const phone = await browser.newPage({ viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true });
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto');
+  const phone = await browser.newPage({ viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true, colorScheme: 'light' });
   phone.setDefaultTimeout(5000);
   phone.on('pageerror', error => issues.push(error.message));
   await phone.goto(url);
   await phone.evaluate(() => document.fonts.ready);
+  await phone.waitForSelector('html[data-mode=light]');
+  assert.equal(await phone.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'smooth');
+  await phone.tap('.mode-button');
+  await phone.reload();
+  await phone.waitForSelector('html[data-mode=dark]');
+  await phone.tap('.mode-button');
+  assert.equal(await phone.evaluate(() => localStorage.getItem('synk:mode')), null);
   const palette = phone.locator('.showcase .swatches');
   const visible = locator => locator.evaluate(el => {
     const bounds = el.getBoundingClientRect();
@@ -115,6 +174,7 @@ try {
   assert.ok(await visible(phone.locator('.menu-toggle')));
   await phone.tap('nav a[href="#synk-lab"]');
   await phone.locator('nav').waitFor({state: 'hidden'});
+  await waitForSection(phone, '#synk-lab');
   await phone.tap('[name=clock][value=thin] + span');
   await phone.waitForSelector('html[data-clock=thin]');
   await phone.emulateMedia({ reducedMotion: 'reduce' });

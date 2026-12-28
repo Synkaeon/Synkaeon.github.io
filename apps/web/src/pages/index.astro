@@ -32,11 +32,17 @@ const features = [
     <link rel="preload" as="font" type="font/woff2" href={font} crossorigin/>
     <style is:inline set:html={palettes.map(p => p.rules).join('')} />
     <script define:vars={{ colors: palettes.map(p => p.name) }}>
+      // Resolve the initial theme before the first paint, even without storage.
+      const root = document.documentElement;
+      root.dataset.mode = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
       try {
-        const root = document.documentElement;
         const color = localStorage.getItem('synk:color');
         if (colors.includes(color)) root.dataset.color = color;
-        if (localStorage.getItem('synk:mode') === 'light') root.dataset.mode = 'light';
+        const mode = localStorage.getItem('synk:mode');
+        if (mode === 'light' || mode === 'dark') {
+          root.dataset.mode = mode;
+          root.dataset.manualMode = '';
+        }
       } catch {}
     </script>
   </head>
@@ -67,7 +73,7 @@ const features = [
     <main id="content">
       <section class="shell hero" aria-labelledby="headline">
         <div class="intro">
-          <a href="#development" class="badge" data-dialog="development">
+          <a href="#development" class="badge">
             <svg viewBox="0 0 36 22" width="22" height="16" aria-hidden="true">
               <path d="M1 21C2.7.8 33.3.8 35 21Z" fill="currentColor" />
               <path d="M9.5 8 6 2M26.5 8 30 2" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"/>
@@ -93,18 +99,27 @@ const features = [
 
       <section class="shell features grid grid-cols-1 md:grid-cols-3 gap-4" aria-label="Highlights">
         {features.map(({title, kind, description, url})=> (
-          <a class={'feature '+kind} href={url} data-dialog={kind==='android'?'development':undefined}>
+          <a class={'feature '+kind} href={url}>
             <FeatureArt kind={kind} />
             <h2>{title}</h2>
             <p>{description}</p>
             <span class="feature-link">
-              {kind==='lab' ? <ArrowDown size={22}/> : kind==='source' ? <ArrowUpRight size={22}/> : <ArrowRight size={22}/>}
+              {kind==='source' ? <ArrowUpRight size={22}/> : <ArrowDown size={22}/>}
             </span>
           </a>
         ))}
       </section>
 
       <Lab />
+
+      <section id="development" class="shell content-section development" aria-labelledby="android-title">
+        <div>
+          <span class="eyebrow">In development</span>
+          <h2 id="android-title">Android 17 QPR2</h2>
+          <p>Synkaeon’s <strong>cnb</strong> branch tracks Android 17 QPR2. The screens shown here are design previews and may change before release.</p>
+        </div>
+        <a class="btn secondary" href={github+'/manifest/tree/cnb'}>View source manifest <ArrowUpRight size={18}/></a>
+      </section>
 
       <section id="devices" class="shell content-section">
         <h2>Devices</h2>
@@ -139,14 +154,6 @@ const features = [
         <ArrowUp size={20} aria-hidden="true"/>
       </a>
     </footer>
-    <dialog id="development" aria-labelledby="android-title">
-      <form method="dialog"><button class="icon-button" aria-label="Close"><X /></button></form>
-      <div class="eyebrow">In development</div>
-      <h2 id="android-title">Android 17 QPR2</h2>
-      <p>Synkaeon’s <strong>cnb</strong> branch is based on Android 17 QPR2. The first devices are still being prepared for testing.</p>
-      <p>The screens on this site are interactive design previews. The final interface may change before release.</p>
-      <a class="btn primary" href={github+'/manifest/tree/cnb'}>View source manifest <ArrowUpRight size={18}/></a>
-    </dialog>
     {devices.map(({code, name, alias})=> (
       <dialog id={code} aria-labelledby={code+'-title'}>
         <form method="dialog"><button class="icon-button" aria-label="Close"><X /></button></form>

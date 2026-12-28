@@ -8,6 +8,8 @@
   src: url("@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-wght-normal.woff2") format("woff2");
 }
 :root {
+  /* Keep the same page width when a dialog or the mobile menu locks scrolling. */
+  scrollbar-gutter: stable;
   --base: #0b0a10;
   --surface: #1a1921;
   --surface-up: #24232d;
@@ -257,6 +259,18 @@ h1 em { font-style: normal; color: var(--accent) }
 .lab-phones .phone { transform: none; width: 43%; top: 5.5% }
 .lab-phones .front { left: 5% }
 .lab-phones .back { left: 52% }
+.development {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding: clamp(24px, 4vw, 56px);
+  border-radius: 32px;
+  background: var(--surface);
+}
+.development h2 { margin-top: 12px; font-size: clamp(34px, 4vw, 56px) }
+.development p { max-width: 58ch }
+.development .btn { flex-shrink: 0 }
 .device-list { display: grid; gap: 4px; margin-top: 40px; border-radius: 32px; overflow: hidden }
 .device-list button {
   display: grid;
@@ -269,6 +283,7 @@ h1 em { font-style: normal; color: var(--accent) }
   border-radius: 8px;
 }
 .device-list button:focus-visible { outline-offset: -4px }
+.device-list button:active .device-icon { background: var(--accent); color: var(--on-accent) }
 .device-icon {
   display: grid;
   place-items: center;
@@ -408,6 +423,7 @@ dialog .btn { margin-top: 28px }
   .lab-label { margin-top: 0 }
   .segments { margin-top: 20px }
   .lab-preview { grid-row: 2; max-width: min(420px, 45svh); width: 100%; margin: auto }
+  .development { flex-direction: column; align-items: start; gap: 24px }
   .device-list button { grid-template-columns: auto 1fr auto auto }
   .codename { display: none }
 }
@@ -489,25 +505,36 @@ dialog .btn { margin-top: 28px }
   .lab-preview { max-width: min(380px, 87svh) }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html.effects { scroll-behavior: smooth }
-  :is(.btn, .icon-button, .github, .feature, .device-list button, .segments label span):active {
+  html { scroll-behavior: smooth }
+  :is(.icon-button, .github, .segments label span):active {
     scale: .97;
     transition-duration: 80ms;
   }
-  :is(.btn, .icon-button, .github, .feature, .device-list button, .segments label span) {
+  :is(.icon-button, .github, .segments label span) {
     transition-property: background-color, border-color, color, transform, scale, border-radius;
     transition-duration: 180ms, 180ms, 180ms, 220ms, 160ms, 180ms;
     transition-timing-function: var(--ease);
   }
   .swatches label:active span { transform: scale(.85) }
+  .device-icon { transition: color 140ms, background-color 140ms }
   .swatches span svg { transition: opacity 140ms, transform 220ms cubic-bezier(.2,1.6,.4,1) }
   .swatches span { transition: transform 160ms var(--ease) }
   h1 em, .lock-content, .lock-time span:last-child { transition: color 240ms }
   .tile { transition: background-color 200ms, border-radius 240ms var(--ease) }
   .mode-button svg, .menu-toggle svg { animation: icon-in 220ms var(--ease) }
   nav.expanded, .community[open] .community-list { animation: menu-in 180ms var(--ease); transform-origin: top }
-  dialog[open] { animation: dialog-in 240ms var(--ease) }
-  dialog[open]::backdrop { animation: dim-in 180ms ease-out }
+  /* Retain the top layer until the panel and backdrop finish fading out. */
+  dialog, dialog::backdrop {
+    opacity: 0;
+    transition: opacity 160ms ease-out, transform 160ms var(--ease),
+      display 160ms allow-discrete, overlay 160ms allow-discrete;
+  }
+  dialog { transform: translateY(12px) }
+  dialog[open], dialog[open]::backdrop { opacity: 1; transform: none }
+  @starting-style {
+    dialog[open], dialog[open]::backdrop { opacity: 0 }
+    dialog[open] { transform: translateY(12px) }
+  }
 }
 @keyframes icon-in {
   from { opacity: 0; transform: rotate(-25deg) scale(.75) }
@@ -515,19 +542,14 @@ dialog .btn { margin-top: 28px }
 @keyframes menu-in {
   from { opacity: 0; transform: translateY(-5px) scale(.98) }
 }
-@keyframes dialog-in {
-  from { opacity: 0; transform: translateY(24px) }
-}
-@keyframes dim-in { from { opacity: 0 } }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
   .effects :is(.developer-credit a, .back-top, .lab-copy a, .device-list button, .github) > svg:last-child,
   .effects .feature-link { transition: transform 200ms var(--ease) }
   .effects :is(.developer-credit a, .lab-copy a, .github):hover > svg:last-child,
   .effects .source:hover .feature-link { transform: translate(2px,-2px) }
   .effects .back-top:hover svg { transform: translateY(-3px) }
-  .effects .lab:hover .feature-link { transform: translateY(3px) }
-  .effects .device-list button:hover > svg:last-child,
-  .effects .android:hover .feature-link { transform: translateX(3px) }
+  .effects :is(.lab, .android):hover .feature-link { transform: translateY(3px) }
+  .effects .device-list button:hover > svg:last-child { transform: translateX(3px) }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important }
