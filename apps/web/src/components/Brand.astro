@@ -1,0 +1,10 @@
+---
+import logo from '../assets/Banner.svg?raw';
+const { placement = 'header' } = Astro.props;
+// The supplied banner includes padding and a background. Frame its original paths.
+const wordmark = logo
+  .replace('0 0 1600 480', '178 137 1244 206')
+  .replace(/<rect [^>]*\/>/, '')
+  .replace(/(id="|url\(#)(g\d+)/g, `$1${placement}-$2`);
+---
+<a class="brand" href="#home" aria-label="Synkaeon home" set:html={wordmark} />

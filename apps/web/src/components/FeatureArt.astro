@@ -1,0 +1,45 @@
+---
+const { kind } = Astro.props;
+const flower = Array.from({ length: 200 }, (_, i) => {
+  const a = (i / 200) * Math.PI * 2;
+  const radius = 70 + Math.cos(a * 10) * 5;
+  return [Math.cos(a)*radius, Math.sin(a)*radius].map((n)=>n.toFixed(1)).join(',');
+}).join(' ');
+---
+<svg class="feature-art" viewBox="0 0 200 200" aria-hidden="true">
+  {kind === 'lab' && (
+    <g transform="translate(104,104) rotate(17)">
+      <polygon points={flower} fill="var(--shade)" transform="scale(1.2) rotate(18)" />
+      <polygon points={flower} fill="var(--mid)" transform="translate(0 10)" />
+      <polygon points={flower} fill="var(--art)" />
+      <g fill="var(--dark)" stroke="var(--dark)" stroke-linecap="round" stroke-width="7">
+        <path d="M-34 -23H34M-34 0H34M-34 23H34" />
+        <g stroke="var(--art)" stroke-width="4">
+          <circle cx="-12" cy="-23" r="11"/><circle cx="13" cy="0" r="11"/><circle cx="-6" cy="23" r="11"/>
+        </g>
+      </g>
+    </g>
+  )}
+  {kind === 'android' && (
+    <g transform="translate(100,105) rotate(-24)">
+      <circle r="89" fill="var(--shade)" />
+      <circle r="72" fill="var(--mid)" opacity=".52" />
+      <g transform="translate(0 35)">
+        <path d="M-41-58l-15-27M41-58l15-27" stroke="var(--art)" stroke-linecap="round" stroke-width="6" />
+        <path d="M-80 9C-71-82 71-82 80 9Z" fill="var(--mid)"/>
+        <path d="M-80 0C-71-91 71-91 80 0Z" fill="var(--art)"/>
+        <g fill="var(--dark)"><circle cx="-37" cy="-26" r="7.5"/><circle cx="37" cy="-26" r="7.5"/></g>
+      </g>
+    </g>
+  )}
+  {kind === 'source' && (
+    <g transform="translate(100 102)">
+      <rect x="-70" y="-70" width="140" height="140" rx="35" fill="var(--shade)" transform="rotate(-18)"/>
+      <rect x="-69" y="-69" width="138" height="138" rx="34" fill="var(--mid)" />
+      <g transform="rotate(16)">
+        <rect x="-66" y="-66" width="132" height="132" rx="32" fill="var(--art)"/>
+        <path d="M-27-19L-47 0-27 19M27-19L47 0 27 19M-9 30L9-30" fill="none" stroke="var(--dark)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </g>
+  )}
+</svg>

@@ -1,0 +1,14 @@
+---
+import { Check, Palette } from 'lucide-react';
+import { palettes } from '../data';
+const { group } = Astro.props;
+---
+<fieldset class="swatches" aria-label="Accent color">
+  <Palette className="palette-icon" size={20} aria-hidden="true" />
+  {palettes.map(({ name, swatch }, i) => (
+    <label style={`--dot:${swatch}`} title={name}>
+      <input type="radio" name={group} value={name} aria-label={name} checked={i === 0}/>
+      <span><Check size={16} strokeWidth={3} aria-hidden="true" /></span>
+    </label>
+  ))}
+</fieldset>
