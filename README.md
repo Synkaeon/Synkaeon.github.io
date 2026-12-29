@@ -1,6 +1,6 @@
 # Synkaeon website
 
-This front-end showcase uses Astro, React, TypeScript and Tailwind CSS. Astro renders the React phone previews and Lucide icons during the build. The browser gets static HTML, local fonts, a responsive WebP wallpaper, CSS, and a small script for interaction. The site does not require a database, a GitHub token or a CDN.
+This front-end showcase uses Astro, React, TypeScript and Tailwind CSS. Astro renders the React phone previews and Lucide icons during the build. The browser gets static HTML, a local font, a responsive WebP wallpaper, CSS, and a small script for interaction. The site does not require a database, a GitHub token or a CDN.
 
 ## Run locally
 

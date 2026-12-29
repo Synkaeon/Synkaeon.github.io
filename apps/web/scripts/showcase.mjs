@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 
 const content = path => readFileSync('dist' + path, 'utf8');
 const embed = (path, mime) => 'data:' + mime + ';base64,' + readFileSync('dist' + path).toString('base64');
-const notices = ['@fontsource-variable/google-sans-flex', '@fontsource/fraunces', 'lucide-react']
+const notices = ['@fontsource-variable/google-sans-flex', 'lucide-react']
   .map(pkg => readFileSync('node_modules/' + pkg + '/LICENSE','utf8')).join('\n');
 
 mkdirSync('../../showcase', {recursive: true});
