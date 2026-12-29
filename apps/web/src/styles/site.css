@@ -78,6 +78,7 @@ nav, nav > a, summary, .github, .icon-button, .btn, .badge, .feature-link, .swat
 }
 nav { gap: 4px }
 nav > a, summary {
+  white-space: nowrap;
   list-style-type: none;
   gap: 7px;
   border-radius: 999px;
@@ -327,6 +328,13 @@ dialog::backdrop { background: #08060db0 }
 dialog form { position: absolute; top: 16px; right: 16px }
 dialog h2 { font-size: 36px; font-weight: 570; letter-spacing: -.04em; line-height: 1.18; margin-top: 12px }
 .eyebrow { color: var(--accent); font-weight: 550 }
+.catalogue-link { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 550 }
+.catalogue-link:hover { text-decoration: underline; text-underline-offset: 4px }
+.device-source { display: flex; width: fit-content; margin-top: 16px; min-height: 44px }
+@media (max-width: 1220px) and (min-width: 841px) {
+  .site-head { gap: 12px }
+  .site-head nav > a, .site-head summary { padding-inline: clamp(8px, 1.15vw, 14px); font-size: 15px }
+}
 dialog .alias { color: var(--muted); font-size: 19px; margin-top: 6px }
 dialog .btn { margin-top: 28px }
 

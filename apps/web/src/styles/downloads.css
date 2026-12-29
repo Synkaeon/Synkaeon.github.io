@@ -1,0 +1,250 @@
+.catalogue { padding-block: clamp(32px, 4vw, 64px) 88px }
+.catalogue [hidden] { display: none }
+.catalogue-head, .catalogue-title, .demo-tag, .device-search, .picker-options a, .mobile-picker,
+.view-links, .view-links a, .rom-model, .rom-facts, .rom-facts span, .verify h3, .checksums dd,
+.file-list li, .file-action, .copy-hash {
+  display: flex;
+  align-items: center;
+}
+.catalogue-head { justify-content: space-between; gap: 24px; margin-bottom: 44px }
+.catalogue-title { gap: 20px }
+.catalogue h1 { font-size: clamp(48px, 5vw, 80px); letter-spacing: -.06em; margin: 0 0 0 -.035em; line-height: 1.1 }
+.demo-tag {
+  display: inline-flex;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: var(--soft);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+.catalogue-head p, .view-title p, .no-match, .preview-hint { color: var(--muted); margin-top: 12px }
+.catalogue-head p { font-size: 18px }
+.browser-grid { display: grid; grid-template-columns: minmax(260px, 27%) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px) }
+.device-picker { align-self: start; padding: 24px 16px 16px; border-radius: 32px; background-color: var(--surface) }
+.device-picker h2 { font-size: 24px; font-weight: 560; letter-spacing: -.035em; margin: 0 12px 16px }
+.device-search {
+  margin: 0 4px 20px;
+  gap: 12px;
+  padding-inline: 16px;
+  color: var(--muted);
+  background: var(--base);
+  border-radius: 32px;
+}
+.device-search:focus-within { box-shadow: 0 0 0 2px var(--accent) }
+.device-search input { min-width: 0; flex: 1; height: 48px; color: var(--text); outline: none; font-size: 15px }
+.device-search input::placeholder { color: var(--muted) }
+.picker-options { display: grid; gap: 4px }
+.picker-options a {
+  gap: 16px;
+  padding: 16px;
+  font-weight: 560;
+  font-size: 17px;
+  border-radius: 20px;
+}
+.picker-options a[aria-current] { background: var(--soft); color: var(--accent) }
+.catalogue small { display: block; color: var(--muted); font-size: 14px; font-weight: 420; margin-top: 3px }
+.picked { margin-left: auto }
+.picker-options a:not([aria-current]) .picked { visibility: hidden }
+.mini-phone {
+  position: relative;
+  width: 30px;
+  height: 58px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  border: 2px solid #090810;
+  box-shadow: 0 0 0 1px #9b98aa, 0 4px 8px #07071630;
+  overflow: hidden;
+}
+.mini-phone img { height: 100%; object-fit: cover; filter: hue-rotate(var(--tint)) }
+.mini-phone::after { content: ''; width: 3px; height: 3px; background: #090810; position: absolute; top: 2px; left: 45%; border-radius: 100% }
+[data-code=raphael] .mini-phone img { transform: scaleY(-1); filter: hue-rotate(calc(var(--tint) + 77deg)) }
+[data-code=raphael] .mini-phone::after { display: none }
+[data-code=venus] .mini-phone img { transform: scaleX(-1); filter: hue-rotate(calc(var(--tint) - 64deg)) }
+[data-code=venus] .mini-phone::after { left: 10% }
+.no-match { margin: 16px 12px }
+.mobile-picker { display: none }
+.view-links {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 5px;
+  background: var(--surface);
+  border-radius: 36px;
+  margin-bottom: 20px;
+}
+.view-links a {
+  color: var(--muted);
+  font-weight: 540;
+  border-radius: 28px;
+  height: 46px;
+  gap: 8px;
+  justify-content: center;
+  white-space: nowrap;
+}
+.view-links a[aria-current] { background: var(--accent); color: var(--on-accent) }
+.rom-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #190f3d;
+  border-radius: 32px;
+  color: #fff;
+}
+.rom-art, .rom-banner::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 55%;
+  z-index: -1;
+}
+.rom-art { filter: hue-rotate(var(--tint)) }
+.rom-banner::after {
+  content: '';
+  background: linear-gradient(100deg, color-mix(in srgb, var(--ink) 32%, #100d1f) 4%, #111023d9 36%, #15102710 83%);
+}
+.rom-content { padding: clamp(28px,3vw,48px) }
+.rom-model { gap: 12px; font-size: 17px; font-weight: 560 }
+.rom-model span { font-size: 14px; font-weight: 450; background: #ffffff1f; padding: 3px 10px; border-radius: 24px }
+.rom-banner h2 { font-size: clamp(40px,4.5vw,68px); line-height: 1.1; font-weight: 580; letter-spacing: -.055em; margin: 16px 0 12px -.02em }
+.rom-facts { gap: 12px 24px; font-size: 15px; color: #f5f2ff; flex-wrap: wrap }
+.rom-facts span { gap: 7px }
+.rom-facts svg { height: 17px; width: 17px }
+.rom-action { color: var(--ink); background: var(--pale); margin-top: 32px; height: 52px }
+.verify { padding: 28px 4px 0; overflow-wrap: anywhere }
+.verify h3 { color: var(--text); font-size: 21px; font-weight: 550; letter-spacing: -.025em; gap: 10px }
+.verify h3 svg, .file-list li > svg { color: var(--accent) }
+.verify p { margin: 6px 0 16px; color: var(--muted); font-size: 15px }
+.checksums { display: grid; gap: 3px; border-radius: 20px; overflow: hidden }
+.checksums > div {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px 6px 20px;
+  background: var(--surface);
+}
+.checksums dt { color: var(--accent); font-size: 14px; font-weight: 600 }
+.checksums dd { gap: 12px; justify-content: space-between; min-width: 0 }
+.checksums code { overflow-wrap: anywhere; line-height: 1.55; font-size: 13px; user-select: all }
+.copy-hash, .file-action { flex-shrink: 0; height: 44px; width: 44px; border-radius: 50%; justify-content: center }
+.copy-hash { color: var(--muted) }
+.copy-hash .check, .copied .copy { display: none }
+.copied .check { display: block; color: var(--accent) }
+.copy-hash:focus-visible { outline-offset: -2px }
+.copy-status:not(:empty) {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 24px;
+  padding: 12px 20px;
+  text-align: center;
+  width: max-content;
+  max-width: 85%;
+  background: var(--text);
+  color: var(--base);
+  box-shadow: 0 6px 16px #0002;
+  pointer-events: none;
+  z-index: 1;
+}
+.view-title { margin: 32px 0 24px }
+.view-title h2 { font-size: clamp(32px,3vw,44px); font-weight: 560; line-height: 1.15; letter-spacing: -.045em }
+.view-title p { margin-top: 8px }
+.file-list { display: grid; gap: 4px; border-radius: 24px; overflow: hidden }
+.file-list li { background: var(--surface); padding: 20px 24px; gap: 20px; font-size: 18px; font-weight: 540 }
+.file-list li > svg { flex-shrink: 0 }
+.file-action { margin-left: auto; background: var(--soft); color: var(--accent) }
+.preview-hint { font-size: 14px; margin-top: 20px }
+.release-notes { display: grid; gap: 12px }
+.release-notes section { padding: 24px 28px; border-radius: 24px; background: var(--surface) }
+.release-notes h3 { font-size: 22px; letter-spacing: -.025em; font-weight: 570 }
+.release-notes ul { list-style: disc; color: var(--muted); padding-left: 20px; margin-top: 14px }
+.release-notes li::marker { color: var(--accent) }
+.release-notes li + li { margin-top: 4px }
+#file-preview { width: min(94%, 580px); max-height: 90svh; overscroll-behavior: contain }
+#file-preview h2 { margin-top: 20px }
+#file-preview p { margin-top: 8px; font-size: 16px }
+.selected-file { margin-block: 24px 16px; overflow-wrap: anywhere }
+.selected-file strong { font-weight: 560 }
+#file-preview .checksums > div { background: var(--base) }
+@media (hover: hover) {
+  .picker-options a:not([aria-current]):hover, .view-links a:not([aria-current]):hover, .copy-hash:hover { background: var(--hover); color: var(--text) }
+  .rom-action:hover { background: white }
+  .file-action:hover { color: var(--on-accent); background: var(--accent) }
+}
+@media (max-width: 1060px) {
+  .browser-grid { gap: 20px }
+  .view-links a { font-size: 14px; gap: 6px }
+  .picker-options a { padding: 12px; gap: 12px; font-size: 16px }
+  .rom-facts { gap: 16px }
+}
+@media (max-width: 900px) {
+  .catalogue-head { margin-bottom: 28px }
+  .catalogue-head .swatches { display: none }
+  .browser-grid { grid-template-columns: minmax(0,1fr) }
+  .device-picker { display: none }
+  .mobile-picker {
+    display: flex;
+    position: relative;
+    margin-bottom: 16px;
+    border-radius: 20px;
+    background: var(--surface);
+  }
+  .mobile-picker svg { position: absolute; pointer-events: none; color: var(--accent); left: 16px }
+  .mobile-picker svg:last-child { left: auto; right: 16px }
+  .mobile-picker select {
+    appearance: none;
+    color: var(--text);
+    background: transparent;
+    font-size: 16px;
+    font-weight: 550;
+    padding: 16px 44px;
+    border-radius: inherit;
+    width: 100%;
+    cursor: pointer;
+  }
+  .mobile-picker option { background: var(--surface) }
+}
+@media (max-width: 620px) {
+  .catalogue { padding-block: 24px 56px }
+  .catalogue-title { gap: 12px }
+  .catalogue h1 { font-size: clamp(34px, 11vw, 52px) }
+  .catalogue-head p { font-size: 15px; line-height: 1.45 }
+  .catalogue-head { margin-bottom: 20px }
+  .demo-tag { padding: 5px 10px; gap: 4px; font-size: 13px }
+  .view-links { gap: 0; padding: 0; background: transparent; margin-bottom: 16px }
+  .view-links a { flex-direction: column; font-size: 13px; gap: 5px; height: 62px; border-radius: 20px }
+  .view-links a[aria-current] { background: var(--soft); color: var(--accent) }
+  .rom-banner { border-radius: 24px }
+  .rom-banner::after { background: linear-gradient(105deg, #0d072edf, #0b082c82 66%, #140f3522) }
+  .rom-content { padding: 24px }
+  .rom-model { font-size: 15px }
+  .rom-banner h2 { font-size: clamp(34px, 10vw, 44px); margin-block: 12px }
+  .rom-facts { font-size: 13px; gap: 8px 14px }
+  .rom-facts span { gap: 5px }
+  .rom-facts svg { width: 14px; height: 14px }
+  .rom-action { height: 48px; margin-top: 24px }
+  .verify { padding: 24px 0 0 }
+  .verify p { font-size: 14px }
+  .checksums > div { display: block; position: relative; padding: 12px 56px 12px 16px }
+  .checksums dd { margin-top: 4px }
+  .checksums code { font-size: 12px }
+  .copy-hash { position: absolute; right: 6px; top: calc(50% - 22px) }
+  .file-list li { padding: 16px; gap: 12px; font-size: 16px }
+  .file-list small { font-size: 13px }
+  .release-notes section { padding: 20px }
+  #file-preview { width: 100%; padding-inline: 20px }
+}
+@media (max-width: 380px) {
+  .rom-content { padding: 20px }
+  .rom-facts { gap: 8px 12px }
+  .rom-facts svg { display: none }
+  .view-links a { font-size: 12px }
+  .file-list li > svg { display: none }
+  .catalogue-title { gap: 8px }
+  .catalogue .demo-tag svg { display: none }
+}

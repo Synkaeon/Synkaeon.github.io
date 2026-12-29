@@ -6,9 +6,13 @@ import Brand from '../components/Brand.astro';
 import Github from '../components/Github.astro';
 import '../styles/site.css';
 
-interface Props { title: string; description: string }
-const { title, description } = Astro.props;
-const links = [['Home', 'home'], ['Devices', 'devices'], ['Synk Lab', 'synk-lab']];
+interface Props { title: string; description: string; downloads?: boolean }
+const { title, description, downloads = false } = Astro.props;
+const home = downloads ? '/' : '#home';
+const links = [
+  ['Home', home], ['Devices', downloads ? '/#devices' : '#devices'],
+  ['Synk Lab', downloads ? '/#synk-lab' : '#synk-lab'], ['Downloads', '/downloads/'],
+];
 ---
 <!doctype html>
 <html lang="en" data-color="Violet" data-mode="dark">
@@ -17,6 +21,7 @@ const links = [['Home', 'home'], ['Devices', 'devices'], ['Synk Lab', 'synk-lab'
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>{title}</title>
     <meta name="description" content={description}/>
+    {downloads && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/icon.svg" type="image/svg+xml"/>
     <link rel="preload" as="font" type="font/woff2" href={font} crossorigin/>
     <style is:inline set:html={palettes.map(p => p.rules).join('')} />
@@ -38,9 +43,9 @@ const links = [['Home', 'home'], ['Devices', 'devices'], ['Synk Lab', 'synk-lab'
   <body id="home">
     <a class="skip" href="#content">Skip to content</a>
     <header class="shell site-head">
-      <Brand />
+      <Brand href={home} />
       <nav aria-label="Main" id="navigation">
-        {links.map(([text, id])=> <a href={'#'+id} aria-current={id==='home'?'page':undefined}>{text}</a>)}
+        {links.map(([text, href])=> <a href={href} aria-current={text === (downloads ? 'Downloads' : 'Home') ? 'page' : undefined}>{text}</a>)}
         <details class="community">
           <summary>Community <ChevronDown size={16} /></summary>
           <div class="community-list">
@@ -60,7 +65,7 @@ const links = [['Home', 'home'], ['Devices', 'devices'], ['Synk Lab', 'synk-lab'
     </header>
     <slot />
     <footer class="shell">
-      <Brand placement="footer" />
+      <Brand placement="footer" href={home} />
       <div class="footer-links">
         {community.map(link=> <a href={link.href}>{link.name}</a>)}
         <a href={github}>GitHub</a>

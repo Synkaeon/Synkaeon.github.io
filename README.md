@@ -17,13 +17,15 @@ pnpm dev
 | `pnpm build` | Generate static files in `apps/web/dist` |
 | `pnpm preview` | Serve the production build locally |
 | `pnpm test` | Build and run Chrome smoke tests, including axe accessibility checks |
-| `pnpm showcase` | Build and export a single file to `showcase/Synkaeon.html` for offline review |
+| `pnpm showcase` | Export `Synkaeon.html` and `Downloads.html` into `showcase/`. Keep them together for offline navigation. |
 
 The tests use the local Chrome installation through Playwright. Set `CHROME_CHANNEL` to another installed Chromium channel if needed.
 
 ## Content and behavior
 
-- [Project profile](https://github.com/Synkaeon) and [device trees](https://github.com/Synkaeon-Devices) inform the showcase. Device data is a snapshot in [data.ts](apps/web/src/data.ts). Update it when bring-up status changes. Downloads, updater services and account management are outside this demo.
+- [Project profile](https://github.com/Synkaeon) and [device trees](https://github.com/Synkaeon-Devices) inform the showcase. Device data is a snapshot in [data.ts](apps/web/src/data.ts). Update it when bring-up status changes.
+- Open `/downloads/` to browse the sample catalogue. Share a selection using a fragment such as `/downloads/#venus/recovery`. The `/recovery/` shortcut opens the POCO F5 recovery view.
+- [Demo data](apps/web/src/demo.ts) supplies fictional builds, recovery files and changelogs. Download buttons only display previews. The copy controls use checksums generated from sample labels. **Never use these values to verify a real file.** The demo has no file hosting or OTA integration.
 - [Synk Lab](https://github.com/Synkaeon/packages_apps_SynkLab) inspired the clock, Quick Settings and accent controls. The mockups illustrate possible styles. They are not screenshots of a shipped build.
 - The five color palettes come from Google's Material Color Utilities at build time. Mode and color persist locally where browser storage is available. Clock and tile styles reset on a new visit.
 - The device checks in [site.ts](apps/web/src/site.ts) affect optional transitions only. A fine pointer, hover support, no reduced-motion preference, no reported data saving, at least four reported threads and at least 4 GB of memory when reported enable enhanced effects. Hardware signals are hints, not a benchmark. The page does not transmit them.

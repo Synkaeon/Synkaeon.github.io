@@ -1,0 +1,139 @@
+---
+import { getImage } from 'astro:assets';
+import { Archive, CalendarDays, Check, ChevronDown, FileArchive, FileBox, FlaskConical, HardDrive, Layers, ListChecks, Package, Search, ShieldCheck, Smartphone, X } from 'lucide-react';
+import Site from '../components/Site.astro';
+import Checksums from '../components/Checksums.astro';
+import PreviewButton from '../components/PreviewButton.astro';
+import Swatches from '../components/Swatches.astro';
+import { catalogue } from '../demo';
+import fold from '../assets/fold.png';
+import '../styles/downloads.css';
+
+const art = await getImage({ src: fold, width: 848, height: 640, fit: 'cover', format: 'webp', quality: 84 });
+const views = [
+  { key: 'latest', name: 'Latest build', Icon: Package },
+  { key: 'recovery', name: 'Recovery', Icon: HardDrive },
+  { key: 'changelog', name: 'Changelog', Icon: ListChecks },
+  { key: 'archive', name: 'Archive', Icon: Archive },
+];
+---
+<Site downloads title="Downloads preview — Synkaeon" description="Browse demo ROM builds, recovery images, release notes and sample checksums.">
+  <main id="content" class="shell catalogue">
+    <header class="catalogue-head">
+      <div>
+        <div class="catalogue-title">
+          <h1>Downloads</h1>
+          <span class="demo-tag"><FlaskConical size={16}/>Demo</span>
+        </div>
+        <p>Sample builds and checksums only. No files will be downloaded.</p>
+      </div>
+      <Swatches group="download-color" />
+    </header>
+
+    <div class="browser-grid">
+      <aside class="device-picker" aria-label="Choose a device">
+        <h2>Devices</h2>
+        <label class="device-search">
+          <Search size={19}/>
+          <input type="search" placeholder="Find a device" aria-label="Search by device or codename" autocomplete="off"/>
+        </label>
+        <div class="picker-options">
+          {catalogue.map(({name, code, alias}, i) => (
+            <a data-code={code} data-alias={alias} href={'#'+code} aria-current={i===0?'true':undefined}>
+              <span class="mini-phone" aria-hidden="true"><img src={art.src} width="32" height="60" alt="" /></span>
+              <span>{name}<small>{code}</small></span>
+              <Check size={18} className="picked" aria-hidden="true"/>
+            </a>
+          ))}
+          <p class="no-match" role="status" hidden>No devices found. Try a model name or codename.</p>
+        </div>
+      </aside>
+      <section class="build-browser" aria-label="Device releases">
+        <label class="mobile-picker">
+          <Smartphone size={20}/>
+          <select aria-label="Select device">
+            {catalogue.map(({name, code})=> <option value={code}>{name} · {code}</option>)}
+          </select>
+          <ChevronDown size={19}/>
+        </label>
+        <div class="view-links" role="group" aria-label="Release views">
+          {views.map(({key,name,Icon},i) => (
+            <a data-view={key} href={'#marble/'+key} aria-current={i===0?'page':undefined}>
+              <Icon size={18} aria-hidden="true"/><span>{name}</span>
+            </a>
+          ))}
+        </div>
+        <span class="sr-only" role="status" id="current-view"></span>
+        {catalogue.map(({name, code, alias, builds, recovery}, i) => {
+          const latest = builds[0];
+          return (
+            <article data-device={code} data-name={name} aria-label={name} hidden={i!==0}>
+              <section data-panel="latest">
+                <div class="rom-banner">
+                  <img src={art.src} width="848" height="640" class="rom-art" alt=""/>
+                  <div class="rom-content">
+                    <div class="rom-model">{name} <span>{code}</span></div>
+                    <h2>Synkaeon {latest.version}</h2>
+                    <div class="rom-facts">
+                      <span><Layers/>Android 17</span>
+                      <span><CalendarDays/>{latest.date}</span>
+                      <span><HardDrive/>{latest.size}</span>
+                    </div>
+                    <PreviewButton file={latest} rom />
+                  </div>
+                </div>
+                <div class="verify">
+                  <h3><ShieldCheck size={22}/>File verification</h3>
+                  <p>{latest.filename}</p>
+                  <Checksums file={latest} />
+                </div>
+              </section>
+              <section data-panel="recovery" hidden>
+                <div class="view-title">
+                  <h2>Recovery images</h2>
+                  <p>{name}{alias && ' / '+alias} · Synkaeon {latest.version}</p>
+                </div>
+                <ul class="file-list">
+                  {recovery.map(file => (
+                    <li><FileBox/><div>{file.filename}<small>{file.size} · {latest.date}</small></div><PreviewButton file={file}/></li>
+                  ))}
+                </ul>
+                <p class="preview-hint">Choose a file to preview its sample SHA-256 and MD5 checksums.</p>
+              </section>
+              <section data-panel="changelog" hidden>
+                <div class="view-title"><h2>Changelog</h2><p>{name} · Sample release notes</p></div>
+                <div class="release-notes">
+                  {builds.map(release => (
+                    <section>
+                      <h3>Synkaeon {release.version}</h3><small>{release.date}</small>
+                      <ul>{release.notes.map(note => <li>{note}</li>)}</ul>
+                    </section>
+                  ))}
+                </div>
+              </section>
+              <section data-panel="archive" hidden>
+                <div class="view-title"><h2>Archive</h2><p>Previous builds for {name}</p></div>
+                <ul class="file-list">
+                  {builds.slice(1).map(file => (
+                    <li><FileArchive/><div>Synkaeon {file.version}<small>{file.date} · {file.size}</small></div><PreviewButton file={file}/></li>
+                  ))}
+                </ul>
+              </section>
+            </article>
+          );
+        })}
+      </section>
+    </div>
+    <dialog id="file-preview" aria-labelledby="preview-heading">
+      <form method="dialog"><button class="icon-button" aria-label="Close preview"><X/></button></form>
+      <span class="demo-tag"><FlaskConical size={16}/>Demo</span>
+      <h2 id="preview-heading">Download preview</h2>
+      <p>Sample file only. No download will start.</p>
+      <div class="selected-file"><strong></strong><small></small></div>
+      <Checksums />
+      <div role="status" class="copy-status"></div>
+    </dialog>
+    <div role="status" class="copy-status"></div>
+  </main>
+  <script src="../downloads.ts"></script>
+</Site>

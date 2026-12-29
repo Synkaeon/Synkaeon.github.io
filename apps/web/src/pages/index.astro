@@ -72,7 +72,7 @@ const features = [
 
       <section id="devices" class="shell content-section">
         <h2>Devices</h2>
-        <p>These devices are in development. Public builds aren’t available yet.</p>
+        <p>These devices are in development. <a class="catalogue-link" href="/downloads/">Preview the downloads catalogue <ArrowRight size={16}/></a></p>
         <div class="device-list">
           {devices.map((device) => (
             <button type="button" data-dialog={device.code} aria-haspopup="dialog">
@@ -92,8 +92,9 @@ const features = [
         <div class="eyebrow">{code} · Android 17</div>
         <h2 id={code+'-title'}>{name}</h2>
         {alias && <div class="alias">{alias}</div>}
-        <p>Device bring-up is in progress. The team is adapting Synkaeon to this phone’s hardware. No public build is available yet.</p>
-        <a class="btn primary" href={'https://github.com/Synkaeon-Devices/device_xiaomi_'+code}>View device source <ArrowUpRight size={18}/></a>
+        <p>Explore sample builds and recovery files for this device. The catalogue preview doesn’t serve real downloads.</p>
+        <a class="btn primary" href={'/downloads/#'+code}>Preview downloads <ArrowRight size={18}/></a>
+        <a class="catalogue-link device-source" href={'https://github.com/Synkaeon-Devices/device_xiaomi_'+code}>View device source <ArrowUpRight size={16}/></a>
       </dialog>
     ))}
 </Site>

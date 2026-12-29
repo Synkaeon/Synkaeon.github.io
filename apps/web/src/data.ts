@@ -32,4 +32,4 @@ export const devices = [
   { name: 'POCO F5', alias: 'Redmi Note 12 Turbo', code: 'marble' },
   { name: 'Redmi K20 Pro', alias: 'Mi 9T Pro', code: 'raphael' },
   { name: 'Mi 11', alias: '', code: 'venus' },
-];
+] as const;

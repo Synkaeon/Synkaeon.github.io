@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { preview } from 'astro';
 import { chromium } from 'playwright-core';
+import { checkDownloads } from './downloads.mjs';
 
 const server = await preview({ server: { port: 4581, host: '127.0.0.1' } });
 let browser;
@@ -194,6 +195,7 @@ try {
   assert.ok(await visible(palette));
   assert.ok(await visible(phone.locator('.hero-actions .primary')));
   await phone.close();
+  await checkDownloads(browser, url, audit);
   assert.deepEqual(issues, []);
   console.log('Passed layout, keyboard, theme, device, accessibility and reduced-effects checks.');
 } finally {

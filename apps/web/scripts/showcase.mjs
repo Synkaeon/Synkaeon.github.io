@@ -6,14 +6,17 @@ const embed = (path, mime) => 'data:' + mime + ';base64,' + readFileSync('dist' 
 const notices = ['@fontsource-variable/google-sans-flex', 'lucide-react']
   .map(pkg => readFileSync('node_modules/' + pkg + '/LICENSE','utf8')).join('\n');
 
-const page = content('/index.html')
-  .replace(/<link rel="preload"[^>]*>/g, '')
-  .replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, href) => '<style>' + content(href) + '</style>')
-  .replaceAll('/icon.svg', embed('/icon.svg', 'image/svg+xml'))
-  .replace(/\s+srcSet="[^"]*"/gi, '')
-  .replace(/\/_astro\/[\w.-]+\.woff2/g, path => embed(path, 'font/woff2'))
-  .replace(/\/_astro\/[\w.-]+\.webp/g, path => embed(path, 'image/webp'));
-
-if (page.includes('/_astro/')) throw Error('The page still needs external assets.');
 mkdirSync('../../showcase', {recursive: true});
-writeFileSync('../../showcase/Synkaeon.html', page + '\n<!--\n' + notices.replaceAll('--', '- -') + '\n-->\n');
+for (const [source, output] of [['/index.html','Synkaeon.html'], ['/downloads/index.html','Downloads.html']]) {
+  const page = content(source)
+    .replace(/<link rel="preload"[^>]*>/g, '')
+    .replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, href) => '<style>' + content(href) + '</style>')
+    .replaceAll('/icon.svg', embed('/icon.svg', 'image/svg+xml'))
+    .replace(/\s+srcSet="[^"]*"/gi, '')
+    .replace(/\/_astro\/[\w.-]+\.woff2/g, path => embed(path, 'font/woff2'))
+    .replace(/\/_astro\/[\w.-]+\.webp/g, path => embed(path, 'image/webp'))
+    .replaceAll('href="/downloads/', 'href="Downloads.html')
+    .replace(/href="\/(?=#|")/g, 'href="Synkaeon.html');
+  if (page.includes('/_astro/')) throw Error(output + ' still needs external assets.');
+  writeFileSync('../../showcase/' + output, page + '\n<!--\n' + notices.replaceAll('--', '- -') + '\n-->\n');
+}

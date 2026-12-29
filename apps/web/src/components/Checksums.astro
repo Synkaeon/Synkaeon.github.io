@@ -1,0 +1,21 @@
+---
+import { Copy, Check } from 'lucide-react';
+import type { DemoFile } from '../demo';
+interface Props { file?: DemoFile }
+const { file } = Astro.props;
+---
+<dl class="checksums">
+  {(['sha256','md5'] as const).map(key => {
+    const name = key === 'sha256' ? 'SHA-256' : 'MD5';
+    return <div>
+      <dt>{name}</dt>
+      <dd>
+        <code data-hash={key}>{file?.[key]}</code>
+        <button type="button" class="copy-hash" aria-label={'Copy sample '+name} title={'Copy '+name}>
+          <Copy size={17} className="copy" aria-hidden="true"/>
+          <Check size={18} className="check" aria-hidden="true"/>
+        </button>
+      </dd>
+    </div>;
+  })}
+</dl>
