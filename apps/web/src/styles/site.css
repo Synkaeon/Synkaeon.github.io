@@ -76,7 +76,7 @@ input[type="radio"], .skip:not(:focus) {
 }
 .brand { display: block; width: clamp(150px, 13.2vw, 192px) }
 .brand svg { width: 100%; height: auto }
-nav, nav > a, summary, .github, .icon-button, .btn, .badge, .feature-link {
+nav, nav > a, summary, .github, .icon-button, .btn, .feature-link {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -128,23 +128,8 @@ summary::-webkit-details-marker { display: none }
   padding-block: clamp(12px, 1vw, 24px) clamp(44px, 4.1vw, 68px);
 }
 .intro { position: relative; z-index: 1; padding-bottom: 8px }
-.badge {
-  width: max-content;
-  gap: 9px;
-  background: color-mix(in srgb, var(--key) 9%, var(--base));
-  border: 1px solid color-mix(in srgb, var(--key) 16%, var(--base));
-  color: var(--accent);
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 560;
-  height: 36px;
-  padding: 0 15px;
-}
-.badge circle { fill: var(--base) }
-.badge i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .7; margin-inline: 2px }
-.badge span { color: var(--muted); font-weight: 450 }
 h1 {
-  margin-block: clamp(20px,1.8vw,28px) clamp(22px,1.8vw,28px);
+  margin-block: 0 clamp(22px,1.8vw,28px);
   margin-left: -.045em;
   font-weight: 580;
   font-size: clamp(78px, 8.35vw, 124px);
@@ -325,7 +310,7 @@ dialog .btn { margin-top: 28px }
 @media (hover:hover) {
   nav a:hover, summary:hover, .secondary:hover { background-color: var(--hover); color: var(--text) }
   .github:hover, .icon-button:hover, .device-list button:hover, .segments label:hover input:not(:checked) + span { background-color: var(--surface-up) }
-  .badge:hover, .secondary:hover { border-color: var(--accent) }
+  .secondary:hover { border-color: var(--accent) }
   .primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--text)) }
   .footer-links a:hover, .developer-credit a:hover, .lab-copy a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px }
   .feature:hover { background-color: color-mix(in srgb, var(--art) 15%, var(--base)) }
@@ -396,7 +381,7 @@ dialog .btn { margin-top: 28px }
   .community-list { position: relative; top: auto; padding-inline: 16px; box-shadow: none; border: 0 }
   .hero { grid-template-columns: 1fr; gap: 20px; padding-block: 28px 40px }
   .intro { text-align: center; padding-bottom: 0 }
-  .intro p, .badge { margin-inline: auto }
+  .intro p { margin-inline: auto }
   h1 { font-size: clamp(76px,14vw,104px); margin: 20px 0 }
   .intro p { font-size: 18px; max-width: 25em }
   .hero-actions { justify-content: center; gap: 12px }
@@ -421,7 +406,6 @@ dialog .btn { margin-top: 28px }
   .site-head { min-height: 68px }
   nav.expanded { top: 68px; right: 20px; width: min(376px, calc(100% - 40px)) }
   .brand { width: 142px; min-height: 44px; display: flex; align-items: center }
-  .badge { font-size: 13px; height: 32px; padding-inline: 12px }
   .hero { padding-block: clamp(16px, 2.2svh, 28px) 32px; gap: 12px }
   h1 { font-size: clamp(60px, 17vw, 88px); margin: 16px 0 }
   .intro p { font-size: 16px; max-width: 23em; line-height: 1.45; text-wrap: balance }
@@ -478,7 +462,6 @@ dialog .btn { margin-top: 28px }
   nav.expanded { top: 56px; max-height: calc(100svh - 68px) }
   .hero { grid-template-columns: 1fr 1fr; gap: 0; padding-block: 8px 24px }
   .intro { padding: 0; text-align: left }
-  .badge { margin: 0; height: 28px; font-size: 12px; padding-inline: 12px }
   h1 { font-size: clamp(44px, 14svh, 72px); margin: 12px 0 }
   .intro p { margin: 0; font-size: 14px; max-width: min(95%, 24em); line-height: 1.45 }
   .hero-actions { margin-top: 16px; justify-content: start; gap: 8px }

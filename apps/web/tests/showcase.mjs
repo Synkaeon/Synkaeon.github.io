@@ -92,8 +92,8 @@ try {
   await page.click('[name=tiles][value=round] + span');
   await page.waitForSelector('html[data-clock=compact][data-tiles=round]');
   await audit(page, 'light');
-  for (const link of ['.feature.android', '.badge', '.feature.android', '.badge']) {
-    await page.click(link);
+  for (let visit = 0; visit < 2; visit++) {
+    await page.click('.feature.android');
     await waitForSection(page, '#development');
     assert.equal(await page.locator('dialog[open]').count(), 0);
   }
@@ -121,10 +121,12 @@ try {
     await page.setViewportSize({ width, height: 800 });
     const ok = await page.evaluate(() => {
       const actions = [...document.querySelectorAll('.hero-actions a')];
+      const headline = document.querySelector('#headline');
+      const lines = Math.round(headline.offsetHeight / parseFloat(getComputedStyle(headline).lineHeight));
       return document.body.scrollWidth <= innerWidth && actions.every(a => a.scrollWidth <= a.clientWidth + 1)
-        && actions[0].offsetTop === actions[1].offsetTop;
+        && actions[0].offsetTop === actions[1].offsetTop && lines === 2;
     });
-    if (!ok) issues.push(['Overflow or wrapped buttons',width]);
+    if (!ok) issues.push(['Overflow, wrapped buttons or unexpected headline wrapping',width]);
   }
   await page.focus('.menu-toggle');
   await page.keyboard.press('Enter');
