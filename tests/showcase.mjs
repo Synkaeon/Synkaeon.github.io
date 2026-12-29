@@ -47,7 +47,8 @@ const geometry = locator => locator.evaluate(el => {
 try {
   // Headless Chrome normally hides the scrollbar, masking scroll-lock layout shifts.
   browser = await chromium.launch({
-    channel: process.env.CHROME_CHANNEL || 'chrome',
+    channel: process.env.CHROME_PATH ? undefined : (process.env.CHROME_CHANNEL || 'chrome'),
+    executablePath: process.env.CHROME_PATH,
     ignoreDefaultArgs: ['--hide-scrollbars'],
   });
   const page = await browser.newPage({ viewport: {width: 1366, height: 768}, colorScheme: 'dark' });

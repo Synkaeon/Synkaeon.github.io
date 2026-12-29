@@ -183,9 +183,7 @@ settings:
 
 importers:
 
-  .: {}
-
-  apps/web:
+  .:
     dependencies:
       '@astrojs/react':
         specifier: ^7.1.11

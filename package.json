@@ -1,13 +1,34 @@
 {
-  "name": "synkaeon-studio",
+  "name": "synkaeon-website",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@12.30.1",
   "scripts": {
-    "dev": "pnpm --filter @synkaeon/web dev",
-    "build": "pnpm --filter @synkaeon/web build",
-    "preview": "pnpm --filter @synkaeon/web preview",
-    "showcase": "pnpm build && pnpm --filter @synkaeon/web exec node scripts/showcase.mjs",
-    "check": "pnpm --filter @synkaeon/web check",
-    "test": "pnpm build && pnpm --filter @synkaeon/web test"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "astro build && node tests/showcase.mjs",
+    "showcase": "astro build && node scripts/showcase.mjs"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.11",
+    "@fontsource-variable/google-sans-flex": "^6.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "astro": "^7.5.3",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^24.19.5",
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.66.1",
+    "typescript": "^6.0.3"
   }
 }
