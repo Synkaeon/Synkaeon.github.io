@@ -95,7 +95,10 @@ document.addEventListener('click', e => {
     const section = document.getElementById(link.hash.slice(1));
     if (section) {
       e.preventDefault();
-      requestAnimationFrame(() => section.scrollIntoView());
+      // Let the scroll that brought the link into view finish painting first.
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (location.href === link.href) section.scrollIntoView();
+      }));
     }
   }
 });

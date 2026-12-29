@@ -8,6 +8,8 @@ const server = await preview({ server: { port: 4581, host: '127.0.0.1' } });
 let browser;
 const issues = [];
 const audit = async (page, name) => {
+  // Measure final text contrast, not a partially transparent dialog frame.
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().map(animation => animation.finished)));
   if (!await page.evaluate(() => !!window.axe)) {
     await page.addScriptTag({path: fileURLToPath(import.meta.resolve('axe-core'))});
   }
@@ -25,8 +27,8 @@ async function waitForSection(page, hash) {
     const section = document.querySelector(hash);
     const top = section.getBoundingClientRect().top;
     const margin = parseFloat(getComputedStyle(section).scrollMarginTop);
-    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
-    return location.hash === hash && (Math.abs(top - margin) < 1 || (atEnd && top < innerHeight));
+    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight;
+    return location.hash === hash && (Math.abs(top - margin) <= .5 || (atEnd && top < innerHeight));
   }, hash).catch(async error => {
     const position = await page.evaluate(hash => ({
       fragment: location.hash, scrollY, top: document.querySelector(hash).getBoundingClientRect().top,
@@ -90,7 +92,7 @@ try {
   await page.click('[name=tiles][value=round] + span');
   await page.waitForSelector('html[data-clock=compact][data-tiles=round]');
   await audit(page, 'light');
-  for (const link of ['.feature.android', '.badge']) {
+  for (const link of ['.feature.android', '.badge', '.feature.android', '.badge']) {
     await page.click(link);
     await waitForSection(page, '#development');
     assert.equal(await page.locator('dialog[open]').count(), 0);
