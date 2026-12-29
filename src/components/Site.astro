@@ -1,6 +1,5 @@
 ---
 import { ArrowUp, ArrowUpRight, ChevronDown, CodeXml, Menu, Moon, Sun, X } from 'lucide-react';
-import font from '@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-wght-normal.woff2?url';
 import { community, github } from '../data';
 import Brand from '../components/Brand.astro';
 import Github from '../components/Github.astro';
@@ -23,7 +22,7 @@ const links = [
     <meta name="description" content={description}/>
     {downloads && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/icon.svg" type="image/svg+xml"/>
-    <link rel="preload" as="font" type="font/woff2" href={font} crossorigin/>
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/lexend-variable.woff2" crossorigin/>
     <script is:inline>
       // Resolve the initial theme before the first paint, even without storage.
       const root = document.documentElement;

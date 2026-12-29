@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: "Google Sans Flex";
+  font-family: "Lexend";
   font-style: normal;
-  font-weight: 100 1000;
+  font-weight: 100 900;
   font-display: swap;
-  src: url("@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-wght-normal.woff2") format("woff2");
+  src: url("/fonts/lexend-variable.woff2") format("woff2");
 }
 :root {
   /* Keep the same page width when a dialog or the mobile menu locks scrolling. */
@@ -28,7 +28,7 @@
   --glow: color-mix(in srgb, var(--deep) 34%, transparent);
   --ease: cubic-bezier(.2,.8,.2,1);
   color-scheme: dark;
-  font-family: "Google Sans Flex", sans-serif;
+  font-family: "Lexend", sans-serif;
   -webkit-font-smoothing: antialiased;
   background-color: var(--base);
   color: var(--text);
@@ -130,16 +130,19 @@ summary::-webkit-details-marker { display: none }
 .intro { position: relative; z-index: 1; padding-bottom: 8px }
 h1 {
   margin-block: 0 clamp(22px,1.8vw,28px);
-  margin-left: -.045em;
   font-weight: 580;
   font-size: clamp(78px, 8.35vw, 124px);
   letter-spacing: -.052em;
   line-height: .99;
 }
 #headline {
-  font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+  font-family: "Lexend", sans-serif;
   font-weight: 700;
   letter-spacing: -.06em;
+  text-align: left;
+}
+#headline::first-letter {
+  margin-left: -0.082em;
 }
 #headline em { font-style: normal; color: var(--accent) }
 .intro p {
