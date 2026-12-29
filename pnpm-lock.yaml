@@ -193,6 +193,9 @@ importers:
       '@fontsource-variable/google-sans-flex':
         specifier: ^6.0.1
         version: 6.0.1
+      '@fontsource/fraunces':
+        specifier: ^6.0.1
+        version: 6.0.1
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1))
@@ -511,6 +514,9 @@ packages:
 
   '@fontsource-variable/google-sans-flex@6.0.1':
     resolution: {integrity: sha512-LSFZ3+ifZpqko4iPkqo65TfOXJA2ZoOYiZpb/M30v0mCwwv+CAX3doQEDhFxDrTPbpR7D1ctx2vlzJdi7Mt6Kg==}
+
+  '@fontsource/fraunces@6.0.1':
+    resolution: {integrity: sha512-+ZRKLvssH9g28GOEVo3OQC+pk25I+ipSUQSAUivgw3D0Gml0uX1EKq7ZbhNj8ETBLhiJLwD0z1h5MZAc3JSVoA==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2450,6 +2456,8 @@ snapshots:
       tslib: 2.9.1
 
   '@fontsource-variable/google-sans-flex@6.0.1': {}
+
+  '@fontsource/fraunces@6.0.1': {}
 
   '@img/colour@1.1.0': {}
 

@@ -136,7 +136,12 @@ h1 {
   letter-spacing: -.052em;
   line-height: .99;
 }
-h1 em { font-style: normal; color: var(--accent) }
+#headline {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -.045em;
+}
+#headline em { font-style: normal; color: var(--accent) }
 .intro p {
   font-size: clamp(18px, 1.46vw, 21px);
   color: var(--muted);

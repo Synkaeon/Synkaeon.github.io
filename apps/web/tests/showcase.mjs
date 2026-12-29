@@ -56,6 +56,10 @@ try {
   page.on('response', res => { if (res.status() >= 400) issues.push([res.status(), res.url()]); });
   const url = server.urls?.local[0] ?? 'http://127.0.0.1:' + server.port;
   await page.goto(url, { waitUntil: 'networkidle' });
+  assert.ok(await page.locator('#headline').evaluate(el =>
+    getComputedStyle(el).fontFamily.startsWith('Fraunces') &&
+    [...document.fonts].some(font => font.family === 'Fraunces' && font.status === 'loaded')
+  ), 'The homepage headline should use the local Fraunces font');
   const footprint = await page.evaluate(() => {
     const entries = [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
       .filter(entry => new URL(entry.name).origin === location.origin);
