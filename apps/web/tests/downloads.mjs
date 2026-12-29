@@ -24,6 +24,7 @@ export async function checkDownloads(browser, url, audit) {
   await page.goto(url);
   await page.click('nav a[href="/downloads/"]');
   await page.waitForSelector('[data-device=marble] [data-panel=latest]');
+  assert.equal(await page.locator('.swatches').count(),0);
   await page.evaluate(()=>document.fonts.ready);
   await audit(page, 'downloads');
   assert.equal(await page.locator('.build-browser a:not([href^="#"]), [download]').count(),0);
@@ -67,14 +68,26 @@ export async function checkDownloads(browser, url, audit) {
   await page.waitForSelector('[data-view=recovery][aria-current=page]');
   await page.click('[data-code=venus]');
   await page.waitForSelector('[data-device=venus] [data-panel=recovery]');
+  await page.setViewportSize({width: 768,height: 375});
+  await page.click('.mobile-picker');
+  await page.waitForSelector('#device-sheet[open]');
+  assert.ok(await page.locator('#device-sheet').evaluate(el => el.scrollHeight <= el.clientHeight),
+    'Device choices should fit on a landscape phone');
+  await page.keyboard.press('Escape');
+  await page.locator('#device-sheet').waitFor({state:'hidden'});
+  assert.ok(await page.locator('.mobile-picker:focus').count());
+  await page.click('.mobile-picker');
+  await page.fill('.device-search input', 'missing');
+  await page.setViewportSize({width: 1300,height: 800});
+  await page.waitForSelector('.device-picker [data-code=venus]');
+  assert.equal(await page.locator('dialog[open]').count(), 0);
   for(const width of [1440,1024,901,841,768,390,320]) {
     await page.setViewportSize({width,height:844});
     await page.click('[data-view=latest]');
     await page.waitForSelector('[data-device=venus] .rom-action');
-    assert.ok(await page.evaluate(()=>['.site-head','.catalogue','.view-links','.checksums'].every(s=>{
-      const el=document.querySelector(s);
-      return el.scrollWidth<=el.clientWidth+1;
-    })), 'Overflow at '+width);
+    assert.ok(await page.evaluate(()=>[...document.querySelectorAll(
+      '.site-head,.catalogue,.mobile-picker,.view-links,.view-links a,.checksums,.checksums code'
+    )].every(el=>el.scrollWidth<=el.clientWidth+1)), 'Overflow at '+width);
   }
   await page.close();
 
@@ -86,9 +99,22 @@ export async function checkDownloads(browser, url, audit) {
   await phone.tap('#venus .btn');
   await phone.waitForSelector('[data-device=venus] .rom-action');
   await phone.tap('[data-view=recovery]');
-  await phone.selectOption('.mobile-picker select','marble');
-  await phone.tap('[data-device=marble] [data-file="dtbo.img"]');
+  await phone.tap('.mobile-picker');
+  await phone.waitForSelector('#device-sheet[open]');
+  await audit(phone,'device sheet');
+  await phone.fill('.device-search input','note 12');
+  assert.equal(await phone.locator('#device-sheet [data-code]:visible').count(),1);
+  await phone.tap('#device-sheet [data-code=marble]');
+  await phone.waitForSelector('[data-device=marble] [data-panel=recovery]');
+  await phone.locator('#device-sheet').waitFor({state:'hidden'});
+  assert.equal(await phone.locator('.current-model').textContent(), 'POCO F5');
+  await phone.tap('.mobile-picker');
+  assert.equal(await phone.locator('#device-sheet [data-code]:visible').count(),3);
+  await phone.tap('#device-sheet [data-code=marble]');
+  await phone.locator('#device-sheet').waitFor({state:'hidden'});
+  await phone.locator('.file-list:visible li').filter({hasText: 'dtbo.img'}).tap({position:{x:60,y:28}});
   await phone.waitForSelector('#file-preview[open]');
+  assert.equal(await phone.locator('#file-preview strong').textContent(), 'dtbo.img');
   await audit(phone,'recovery preview');
   await phone.tap('#file-preview button[aria-label="Close preview"]');
   await phone.tap('header .brand');

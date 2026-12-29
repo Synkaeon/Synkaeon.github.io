@@ -64,7 +64,20 @@
 [data-code=venus] .mini-phone img { transform: scaleX(-1) }
 [data-code=venus] .mini-phone::after { left: 10% }
 .no-match { margin: 16px 12px }
-.mobile-picker { display: none }
+.mobile-picker, .device-picker .model-alias { display: none }
+#device-sheet {
+  max-height: 85dvh;
+  overscroll-behavior: contain;
+  padding: 24px 16px max(20px, env(safe-area-inset-bottom));
+}
+#device-sheet h2 { font-size: 24px; margin: 0 8px 24px }
+#device-sheet input { font-size: 16px }
+/* Keep the search field in place as results are filtered. */
+#device-sheet .picker-options { align-content: start; min-height: min(230px, 38dvh) }
+#device-sheet .picker-options a { padding: 12px 16px; min-height: 72px }
+#device-sheet .device-search { margin-bottom: 12px }
+#device-sheet .picked { flex-shrink: 0 }
+#device-sheet .mini-phone { width: 26px; height: 50px }
 .view-links {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -187,62 +200,77 @@
   .device-picker { display: none }
   .mobile-picker {
     display: flex;
-    position: relative;
-    margin-bottom: 16px;
-    border-radius: 20px;
-    background: var(--surface);
-  }
-  .mobile-picker svg { position: absolute; pointer-events: none; color: var(--accent); left: 16px }
-  .mobile-picker svg:last-child { left: auto; right: 16px }
-  .mobile-picker select {
-    appearance: none;
-    color: var(--text);
-    background: transparent;
-    font-size: 16px;
-    font-weight: 550;
-    padding: 16px 44px;
-    border-radius: inherit;
     width: 100%;
-    cursor: pointer;
+    min-height: 56px;
+    padding: 12px 16px;
+    gap: 12px;
+    margin-bottom: 12px;
+    border-radius: 18px;
+    background: var(--surface);
+    font-weight: 560;
+    text-align: left;
   }
-  .mobile-picker option { background: var(--surface) }
+  .mobile-picker svg { color: var(--accent); flex-shrink: 0 }
+  .mobile-picker svg:last-child { margin-left: auto }
+  .mobile-picker:active { background: var(--surface-up) }
+  .current-code { font-size: 13px; color: var(--accent); background: var(--soft); padding: 3px 10px; border-radius: 16px }
+  .picker-options a:active { background: var(--hover) }
+  .view-links a { min-height: 46px }
 }
 @media (max-width: 620px) {
-  .catalogue { padding-block: 24px 56px }
+  .catalogue { padding-block: 20px 44px }
   .catalogue-title { gap: 12px }
   .catalogue h1 { font-size: clamp(34px, 11vw, 52px) }
-  .catalogue-head p { font-size: 15px; line-height: 1.45 }
+  .catalogue-head p { font-size: 14px; line-height: 1.45; margin-top: 8px; text-wrap: balance }
   .catalogue-head { margin-bottom: 20px }
   .demo-tag { padding: 5px 10px; gap: 4px; font-size: 13px }
-  .view-links { gap: 0; padding: 0; background: transparent; margin-bottom: 16px }
-  .view-links a { flex-direction: column; font-size: 13px; gap: 5px; height: 62px; border-radius: 20px }
-  .view-links a[aria-current] { background: var(--soft); color: var(--accent) }
+  .view-links { gap: 0; padding: 4px; border-radius: 20px; margin-bottom: 16px }
+  .view-links a { flex-direction: column; font-size: 13px; gap: 4px; height: 56px; border-radius: 16px }
+  .view-title { margin: 24px 0 16px }
+  .view-title p { font-size: 15px; text-wrap: pretty }
   .rom-banner { border-radius: 24px }
-  .rom-banner::after { background: linear-gradient(105deg, #0d072edf, #0b082c82 66%, #140f3522) }
+  .rom-banner::after { background: linear-gradient(155deg, #100733e6, #1007339c 52%, #180b411a) }
   .rom-content { padding: 24px }
-  .rom-model { font-size: 15px }
-  .rom-banner h2 { font-size: clamp(34px, 10vw, 44px); margin-block: 12px }
+  .rom-model { display: none }
+  .rom-banner h2 { font-size: clamp(34px, 10vw, 44px); margin-block: 0 12px }
   .rom-facts { font-size: 13px; gap: 8px 14px }
   .rom-facts span { gap: 5px }
   .rom-facts svg { width: 14px; height: 14px }
-  .rom-action { height: 48px; margin-top: 24px }
+  .rom-action { height: 48px; width: 100%; margin-top: 24px }
   .verify { padding: 24px 0 0 }
   .verify p { font-size: 14px }
-  .checksums > div { display: block; position: relative; padding: 12px 56px 12px 16px }
+  .checksums > div { display: block; position: relative; padding: 12px 54px 12px 16px }
   .checksums dd { margin-top: 4px }
-  .checksums code { font-size: 12px }
+  .checksums code { font: 12px/1.55 monospace; max-width: 32ch; word-break: break-all }
   .copy-hash { position: absolute; right: 6px; top: calc(50% - 22px) }
-  .file-list li { padding: 16px; gap: 12px; font-size: 16px }
+  .file-list li { padding: 16px; gap: 12px; font-size: 16px; position: relative }
+  .file-action::after { content: ''; position: absolute; inset: 0 }
+  .file-action:active, .rom-action:active { background: var(--accent); color: var(--on-accent) }
   .file-list small { font-size: 13px }
   .release-notes section { padding: 20px }
-  #file-preview { width: 100%; padding-inline: 20px }
+  #file-preview { width: 100%; padding-inline: 20px; max-height: 90dvh }
+  #file-preview h2 { font-size: 28px }
+  #file-preview .copy-status:not(:empty) { top: 20px; bottom: auto; font-size: 14px }
 }
 @media (max-width: 380px) {
   .rom-content { padding: 20px }
+  .mobile-picker { padding-inline: 12px; gap: 8px; font-size: 15px }
   .rom-facts { gap: 8px 12px }
   .rom-facts svg { display: none }
   .view-links a { font-size: 12px }
+  .checksums > div { padding-inline: 12px 52px }
+  .checksums code { font-size: 11px }
   .file-list li > svg { display: none }
   .catalogue-title { gap: 8px }
   .catalogue .demo-tag svg { display: none }
+}
+@media (max-width: 900px) and (max-height: 460px) {
+  #device-sheet { max-height: 94dvh; padding-block: 12px max(12px, env(safe-area-inset-bottom)) }
+  #device-sheet form { top: 4px }
+  #device-sheet h2 { margin-bottom: 10px; font-size: 21px }
+  #device-sheet .device-search { margin-bottom: 6px }
+  #device-sheet input { height: 44px }
+  #device-sheet .picker-options { min-height: 176px }
+  #device-sheet .picker-options a { min-height: 56px; padding: 6px 12px }
+  #device-sheet .mini-phone { width: 22px; height: 40px }
 }

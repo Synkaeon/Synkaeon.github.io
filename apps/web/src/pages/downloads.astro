@@ -10,7 +10,7 @@ import '../styles/downloads.css';
 
 const art = await getImage({ src: fold, width: 848, height: 640, fit: 'cover', format: 'webp', quality: 84 });
 const views = [
-  { key: 'latest', name: 'Latest build', Icon: Package },
+  { key: 'latest', name: 'Latest', Icon: Package },
   { key: 'recovery', name: 'Recovery', Icon: HardDrive },
   { key: 'changelog', name: 'Changelog', Icon: ListChecks },
   { key: 'archive', name: 'Archive', Icon: Archive },
@@ -24,7 +24,7 @@ const views = [
           <h1>Downloads</h1>
           <span class="demo-tag"><FlaskConical size={16}/>Demo</span>
         </div>
-        <p>Sample builds and checksums only. No files will be downloaded.</p>
+        <p>Sample builds and checksums. No live downloads.</p>
       </div>
     </header>
 
@@ -37,9 +37,9 @@ const views = [
         </label>
         <div class="picker-options">
           {catalogue.map(({name, code, alias}, i) => (
-            <a data-code={code} data-alias={alias} href={'#'+code} aria-current={i===0?'true':undefined}>
+            <a data-code={code} href={'#'+code} aria-current={i===0?'true':undefined}>
               <span class="mini-phone" aria-hidden="true"><img src={art.src} width="32" height="60" alt="" /></span>
-              <span>{name}<small>{code}</small></span>
+              <span>{name}<small>{code}{alias && <span class="model-alias"> · {alias}</span>}</small></span>
               <Check size={18} className="picked" aria-hidden="true"/>
             </a>
           ))}
@@ -47,13 +47,13 @@ const views = [
         </div>
       </aside>
       <section class="build-browser" aria-label="Device releases">
-        <label class="mobile-picker">
-          <Smartphone size={20}/>
-          <select aria-label="Select device">
-            {catalogue.map(({name, code})=> <option value={code}>{name} · {code}</option>)}
-          </select>
-          <ChevronDown size={19}/>
-        </label>
+        <button type="button" class="mobile-picker" data-dialog="device-sheet" aria-haspopup="dialog" aria-controls="device-sheet">
+          <Smartphone size={21} aria-hidden="true"/>
+          <span class="sr-only">Change device:</span>
+          <span class="current-model">{catalogue[0].name}</span>
+          <span class="current-code">{catalogue[0].code}</span>
+          <ChevronDown size={20} aria-hidden="true"/>
+        </button>
         <div class="view-links" role="group" aria-label="Release views">
           {views.map(({key,name,Icon},i) => (
             <a data-view={key} href={'#marble/'+key} aria-current={i===0?'page':undefined}>
@@ -122,6 +122,10 @@ const views = [
         })}
       </section>
     </div>
+    <dialog id="device-sheet" aria-labelledby="picker-heading">
+      <form method="dialog"><button class="icon-button" aria-label="Close device picker"><X/></button></form>
+      <h2 id="picker-heading">Choose a device</h2>
+    </dialog>
     <dialog id="file-preview" aria-labelledby="preview-heading">
       <form method="dialog"><button class="icon-button" aria-label="Close preview"><X/></button></form>
       <span class="demo-tag"><FlaskConical size={16}/>Demo</span>
