@@ -1,75 +1,24 @@
 ---
 import { getImage } from 'astro:assets';
-import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, ChevronDown, CodeXml, FlaskConical, Menu, Moon, Smartphone, Sun, X } from 'lucide-react';
-import font from '@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-wght-normal.woff2?url';
-import { community, devices, github, palettes } from '../data';
-import Brand from '../components/Brand.astro';
-import Github from '../components/Github.astro';
+import { ArrowDown, ArrowRight, ArrowUpRight, FlaskConical, Smartphone, X } from 'lucide-react';
+import { devices, github } from '../data';
+import Site from '../components/Site.astro';
 import Swatches from '../components/Swatches.astro';
 import { Phones } from '../components/Phone';
 import Orbit from '../components/Orbit.astro';
 import FeatureArt from '../components/FeatureArt.astro';
 import Lab from '../components/Lab.astro';
 import art from '../assets/fold.png';
-import '../styles/site.css';
 
 const wallpaper = await getImage({src: art, width: 624, widths: [360, 624], format: 'webp', quality: 86});
-const links = [['Home', 'home'], ['Devices', 'devices'], ['Synk Lab', 'synk-lab']];
 const features = [
   { title: 'Synk Lab', kind: 'lab', description: 'Make Android your own.', url: '#synk-lab' },
   { title: 'Android 17', kind: 'android', description: 'Built on Android 17 QPR2.', url: '#development' },
   { title: 'Open source', kind: 'source', description: 'Explore the code on GitHub.', url: github },
 ];
 ---
-<!doctype html>
-<html lang="en" data-color="Violet" data-mode="dark">
-  <head>
-    <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <title>Synkaeon — Android, in sync.</title>
-    <meta name="description" content="Explore Synkaeon, a custom Android ROM. Try Synk Lab's colors and clock styles and see which devices are in development."/>
-    <link rel="icon" href="/icon.svg" type="image/svg+xml"/>
-    <link rel="preload" as="font" type="font/woff2" href={font} crossorigin/>
-    <style is:inline set:html={palettes.map(p => p.rules).join('')} />
-    <script define:vars={{ colors: palettes.map(p => p.name) }}>
-      // Resolve the initial theme before the first paint, even without storage.
-      const root = document.documentElement;
-      root.dataset.mode = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-      try {
-        const color = localStorage.getItem('synk:color');
-        if (colors.includes(color)) root.dataset.color = color;
-        const mode = localStorage.getItem('synk:mode');
-        if (mode === 'light' || mode === 'dark') {
-          root.dataset.mode = mode;
-          root.dataset.manualMode = '';
-        }
-      } catch {}
-    </script>
-  </head>
-  <body id="home">
-    <a class="skip" href="#content">Skip to content</a>
-    <header class="shell site-head">
-      <Brand />
-      <nav aria-label="Main" id="navigation">
-        {links.map(([text, id])=> <a href={'#'+id} aria-current={id==='home'?'page':undefined}>{text}</a>)}
-        <details class="community">
-          <summary>Community <ChevronDown size={16} /></summary>
-          <div class="community-list">
-            {community.map(link=> <a href={link.href} target="_blank" rel="noopener">{link.name} <ArrowUpRight size={16}/></a>)}
-          </div>
-        </details>
-      </nav>
-      <div class="head-actions flex items-center gap-3">
-        <button class="icon-button mode-button" type="button" aria-label="Switch to light mode" title="Switch to light mode">
-          <Sun size={22} className="sun" /><Moon size={22} className="moon" />
-        </button>
-        <a class="github" href={github} target="_blank" rel="noopener" aria-label="Synkaeon on GitHub"><Github /><span>GitHub</span><ArrowUpRight size={17} /></a>
-        <button class="icon-button menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navigation">
-          <Menu className="hamburger" /><X className="close" />
-        </button>
-      </div>
-    </header>
-
+<Site title="Synkaeon — Android, in sync."
+  description="Explore Synkaeon, a custom Android ROM. Try colors and clock styles in Synk Lab and see which devices are in development.">
     <main id="content">
       <section class="shell hero" aria-labelledby="headline">
         <div class="intro">
@@ -137,23 +86,6 @@ const features = [
         </div>
       </section>
     </main>
-    <footer class="shell">
-      <Brand placement="footer" />
-      <div class="footer-links">
-        {community.map(link=> <a href={link.href}>{link.name}</a>)}
-        <a href={github}>GitHub</a>
-      </div>
-      <div class="developer-credit">
-        <CodeXml size={18} aria-hidden="true"/>
-        <span>Website developer</span>
-        <a href="https://delroy-pires.vercel.app/" target="_blank" rel="noopener">
-          Deruroi <ArrowUpRight size={16} aria-hidden="true" />
-        </a>
-      </div>
-      <a href="#home" class="icon-button back-top" aria-label="Back to top" title="Back to top">
-        <ArrowUp size={20} aria-hidden="true"/>
-      </a>
-    </footer>
     {devices.map(({code, name, alias})=> (
       <dialog id={code} aria-labelledby={code+'-title'}>
         <form method="dialog"><button class="icon-button" aria-label="Close"><X /></button></form>
@@ -164,6 +96,4 @@ const features = [
         <a class="btn primary" href={'https://github.com/Synkaeon-Devices/device_xiaomi_'+code}>View device source <ArrowUpRight size={18}/></a>
       </dialog>
     ))}
-    <script src="../site.ts"></script>
-  </body>
-</html>
+</Site>

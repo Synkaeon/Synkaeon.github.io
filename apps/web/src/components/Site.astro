@@ -1,0 +1,81 @@
+---
+import { ArrowUp, ArrowUpRight, ChevronDown, CodeXml, Menu, Moon, Sun, X } from 'lucide-react';
+import font from '@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-wght-normal.woff2?url';
+import { community, github, palettes } from '../data';
+import Brand from '../components/Brand.astro';
+import Github from '../components/Github.astro';
+import '../styles/site.css';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const links = [['Home', 'home'], ['Devices', 'devices'], ['Synk Lab', 'synk-lab']];
+---
+<!doctype html>
+<html lang="en" data-color="Violet" data-mode="dark">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>{title}</title>
+    <meta name="description" content={description}/>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml"/>
+    <link rel="preload" as="font" type="font/woff2" href={font} crossorigin/>
+    <style is:inline set:html={palettes.map(p => p.rules).join('')} />
+    <script define:vars={{ colors: palettes.map(p => p.name) }}>
+      // Resolve the initial theme before the first paint, even without storage.
+      const root = document.documentElement;
+      root.dataset.mode = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      try {
+        const color = localStorage.getItem('synk:color');
+        if (colors.includes(color)) root.dataset.color = color;
+        const mode = localStorage.getItem('synk:mode');
+        if (mode === 'light' || mode === 'dark') {
+          root.dataset.mode = mode;
+          root.dataset.manualMode = '';
+        }
+      } catch {}
+    </script>
+  </head>
+  <body id="home">
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="shell site-head">
+      <Brand />
+      <nav aria-label="Main" id="navigation">
+        {links.map(([text, id])=> <a href={'#'+id} aria-current={id==='home'?'page':undefined}>{text}</a>)}
+        <details class="community">
+          <summary>Community <ChevronDown size={16} /></summary>
+          <div class="community-list">
+            {community.map(link=> <a href={link.href} target="_blank" rel="noopener">{link.name} <ArrowUpRight size={16}/></a>)}
+          </div>
+        </details>
+      </nav>
+      <div class="head-actions flex items-center gap-3">
+        <button class="icon-button mode-button" type="button" aria-label="Switch to light mode" title="Switch to light mode">
+          <Sun size={22} className="sun" /><Moon size={22} className="moon" />
+        </button>
+        <a class="github" href={github} target="_blank" rel="noopener" aria-label="Synkaeon on GitHub"><Github /><span>GitHub</span><ArrowUpRight size={17} /></a>
+        <button class="icon-button menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navigation">
+          <Menu className="hamburger" /><X className="close" />
+        </button>
+      </div>
+    </header>
+    <slot />
+    <footer class="shell">
+      <Brand placement="footer" />
+      <div class="footer-links">
+        {community.map(link=> <a href={link.href}>{link.name}</a>)}
+        <a href={github}>GitHub</a>
+      </div>
+      <div class="developer-credit">
+        <CodeXml size={18} aria-hidden="true"/>
+        <span>Website developer</span>
+        <a href="https://delroy-pires.vercel.app/" target="_blank" rel="noopener">
+          Deruroi <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+      </div>
+      <a href="#home" class="icon-button back-top" aria-label="Back to top" title="Back to top">
+        <ArrowUp size={20} aria-hidden="true"/>
+      </a>
+    </footer>
+    <script src="../site.ts"></script>
+  </body>
+</html>
