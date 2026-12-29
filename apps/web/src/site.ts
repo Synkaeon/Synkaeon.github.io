@@ -1,7 +1,6 @@
 const root = document.documentElement;
 const get = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const toggle = get('.mode-button');
-const colors = document.querySelectorAll<HTMLInputElement>('.swatches input');
 
 function store(key: string, value: string | null) {
   try {
@@ -31,16 +30,6 @@ toggle.addEventListener('click', () => {
   store('mode', manual ? next : null);
   syncMode();
 });
-
-function setColor(value: string) {
-  root.dataset.color = value;
-  colors.forEach(input => { input.checked = input.value === value; });
-}
-setColor(root.dataset.color!);
-colors.forEach(input => input.addEventListener('change', () => {
-  setColor(input.value);
-  store('color', input.value);
-}));
 
 document.querySelectorAll<HTMLElement>('.lab-phones').forEach(lab => {
   // Reuse the hero markup in the lab only when the visitor approaches it.

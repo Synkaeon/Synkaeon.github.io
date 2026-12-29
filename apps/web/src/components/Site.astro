@@ -1,7 +1,7 @@
 ---
 import { ArrowUp, ArrowUpRight, ChevronDown, CodeXml, Menu, Moon, Sun, X } from 'lucide-react';
 import font from '@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-wght-normal.woff2?url';
-import { community, github, palettes } from '../data';
+import { community, github } from '../data';
 import Brand from '../components/Brand.astro';
 import Github from '../components/Github.astro';
 import '../styles/site.css';
@@ -15,7 +15,7 @@ const links = [
 ];
 ---
 <!doctype html>
-<html lang="en" data-color="Violet" data-mode="dark">
+<html lang="en" data-mode="dark">
   <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -24,14 +24,11 @@ const links = [
     {downloads && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/icon.svg" type="image/svg+xml"/>
     <link rel="preload" as="font" type="font/woff2" href={font} crossorigin/>
-    <style is:inline set:html={palettes.map(p => p.rules).join('')} />
-    <script define:vars={{ colors: palettes.map(p => p.name) }}>
+    <script is:inline>
       // Resolve the initial theme before the first paint, even without storage.
       const root = document.documentElement;
       root.dataset.mode = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
       try {
-        const color = localStorage.getItem('synk:color');
-        if (colors.includes(color)) root.dataset.color = color;
         const mode = localStorage.getItem('synk:mode');
         if (mode === 'light' || mode === 'dark') {
           root.dataset.mode = mode;

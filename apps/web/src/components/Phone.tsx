@@ -98,7 +98,7 @@ function Frame({ children, side }: { children: ReactNode; side: string }) {
   </div>;
 }
 
-// Rendered by Astro at build time. Only CSS variables change when a palette is selected.
+// Rendered by Astro at build time.
 export function Phones(props: WallpaperProps) {
   return <div className="phones">
     <Frame side="back"><QuickSettings /></Frame>

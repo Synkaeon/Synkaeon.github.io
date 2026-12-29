@@ -74,10 +74,12 @@ try {
   await page.emulateMedia({colorScheme: 'dark'});
   await page.waitForSelector('html[data-mode=dark]');
   await page.click('.mode-button');
-  await page.click('.showcase [title=Mint]');
+  // An old accent preference must not override the fixed violet theme.
+  await page.evaluate(() => localStorage.setItem('synk:color', 'Mint'));
   await page.reload({ waitUntil: 'networkidle' });
-  await page.waitForSelector('html[data-mode=light][data-color=Mint]');
-  assert.equal(await page.locator('input[value=Mint]:checked').count(), 2);
+  await page.waitForSelector('html[data-mode=light]');
+  assert.equal(await page.locator('.swatches, [aria-label="Accent color"]').count(), 0);
+  assert.equal(await page.locator('h1 em').evaluate(el => getComputedStyle(el).color), 'rgb(84, 62, 177)');
   await page.click('.community summary');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.community[open]').count(), 0);
@@ -138,8 +140,10 @@ try {
   await page.setViewportSize({width: 1280, height: 720});
   await page.goto(url, { waitUntil: 'networkidle' });
   assert.equal(await page.locator('html.effects').count(), 0);
-  await page.click('.showcase [title=Peach]');
-  await page.waitForSelector('html[data-color=Peach]');
+  await page.click('.mode-button');
+  await page.waitForSelector('html[data-mode=dark]');
+  await page.locator('h1 em').evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
+  assert.equal(await page.locator('h1 em').evaluate(el => getComputedStyle(el).color), 'rgb(191, 177, 255)');
   await page.click('.hero-actions .primary');
   await waitForSection(page, '#devices');
   await page.click('[data-dialog=venus]');
@@ -161,14 +165,12 @@ try {
   await phone.waitForSelector('html[data-mode=dark]');
   await phone.tap('.mode-button');
   assert.equal(await phone.evaluate(() => localStorage.getItem('synk:mode')), null);
-  const palette = phone.locator('.showcase .swatches');
+  const heroPhones = phone.locator('.scene .phones');
   const visible = locator => locator.evaluate(el => {
     const bounds = el.getBoundingClientRect();
     return bounds.top >= 0 && bounds.bottom <= innerHeight && bounds.left >= 0 && bounds.right <= innerWidth;
   });
-  assert.ok(await visible(palette));
-  await palette.locator('label[title=Rose]').tap();
-  await phone.waitForSelector('html[data-color=Rose]');
+  assert.ok(await visible(heroPhones));
   await phone.tap('.menu-toggle');
   await phone.tap('.community summary');
   await phone.locator('.community-list').waitFor();
@@ -192,7 +194,7 @@ try {
   await phone.tap('.back-top');
   assert.ok(await visible(phone.locator('.site-head')));
   await phone.setViewportSize({width: 720, height: 375});
-  assert.ok(await visible(palette));
+  assert.ok(await visible(heroPhones));
   assert.ok(await visible(phone.locator('.hero-actions .primary')));
   await phone.close();
   await checkDownloads(browser, url, audit);

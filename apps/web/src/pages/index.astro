@@ -3,7 +3,6 @@ import { getImage } from 'astro:assets';
 import { ArrowDown, ArrowRight, ArrowUpRight, FlaskConical, Smartphone, X } from 'lucide-react';
 import { devices, github } from '../data';
 import Site from '../components/Site.astro';
-import Swatches from '../components/Swatches.astro';
 import { Phones } from '../components/Phone';
 import Orbit from '../components/Orbit.astro';
 import FeatureArt from '../components/FeatureArt.astro';
@@ -18,7 +17,7 @@ const features = [
 ];
 ---
 <Site title="Synkaeon — Android, in sync."
-  description="Explore Synkaeon, a custom Android ROM. Try colors and clock styles in Synk Lab and see which devices are in development.">
+  description="Explore Synkaeon, a custom Android ROM. Try clock styles and Quick Settings in Synk Lab and see which devices are in development.">
     <main id="content">
       <section class="shell hero" aria-labelledby="headline">
         <div class="intro">
@@ -42,7 +41,6 @@ const features = [
             <Orbit />
             <Phones wallpaper={wallpaper.src} srcSet={wallpaper.srcSet.attribute} />
           </div>
-          <Swatches group="hero-color" />
         </div>
       </section>
 

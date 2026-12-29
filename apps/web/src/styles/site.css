@@ -10,6 +10,11 @@
 :root {
   /* Keep the same page width when a dialog or the mobile menu locks scrolling. */
   scrollbar-gutter: stable;
+  --key: #bfb1ff;
+  --bright: #cabeff;
+  --pale: #e3dbff;
+  --deep: #543eb1;
+  --ink: #1c0062;
   --base: #0b0a10;
   --surface: #1a1921;
   --surface-up: #24232d;
@@ -71,7 +76,7 @@ input[type="radio"], .skip:not(:focus) {
 }
 .brand { display: block; width: clamp(150px, 13.2vw, 192px) }
 .brand svg { width: 100%; height: auto }
-nav, nav > a, summary, .github, .icon-button, .btn, .badge, .feature-link, .swatches, .swatches label, .swatches span {
+nav, nav > a, summary, .github, .icon-button, .btn, .badge, .feature-link {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -185,28 +190,7 @@ h1 em { font-style: normal; color: var(--accent) }
 }
 .orbit { color: var(--key); width: 131%; max-width: none; position: absolute; top: -3%; left: -15.5%; opacity: .88 }
 [data-mode=light] .orbit { color: var(--deep) }
-.swatches {
-  position: relative;
-  width: fit-content;
-  border-radius: 100px;
-  background: var(--surface);
-  border: 1px solid color-mix(in srgb, var(--text) 8%, var(--surface));
-  padding-inline: 19px 10px;
-  height: 54px;
-}
-.showcase .swatches { margin-top: -3% }
-.palette-icon { color: var(--muted); width: 34px; padding-right: 12px; margin-right: 7px; border-right: 1px solid var(--line) }
-.swatches label { width: 39px; height: 44px; position: relative }
-.swatches span {
-  border-radius: 100%;
-  width: 24px;
-  height: 24px;
-  background-color: var(--dot);
-  color: #1f1b2b;
-}
-.swatches input:checked + span { outline: 2px solid var(--dot); outline-offset: 3px }
-.swatches input:not(:checked) + span svg { opacity: 0; transform: scale(.55) }
-.swatches input:focus-visible + span, .segments input:focus-visible + span { outline: 2px solid var(--text); outline-offset: 3px }
+.segments input:focus-visible + span { outline: 2px solid var(--text); outline-offset: 3px }
 
 .features { position: relative }
 .feature {
@@ -343,7 +327,6 @@ dialog .btn { margin-top: 28px }
   .github:hover, .icon-button:hover, .device-list button:hover, .segments label:hover input:not(:checked) + span { background-color: var(--surface-up) }
   .badge:hover, .secondary:hover { border-color: var(--accent) }
   .primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--text)) }
-  .swatches label:hover span { transform: scale(1.1) }
   .footer-links a:hover, .developer-credit a:hover, .lab-copy a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px }
   .feature:hover { background-color: color-mix(in srgb, var(--art) 15%, var(--base)) }
   .effects .feature:hover .feature-art { transform: rotate(-9deg) scale(1.05) }
@@ -419,7 +402,6 @@ dialog .btn { margin-top: 28px }
   .hero-actions { justify-content: center; gap: 12px }
   .btn { padding-inline: 20px; font-size: 16px }
   .showcase { max-width: clamp(365px, 41svh, 520px); width: 100%; margin-inline: auto }
-  .swatches label { width: 44px }
   .features { grid-template-columns: 1fr; gap: 12px }
   .feature { min-height: 168px }
   .feature-art { width: 156px; right: 1%; top: 4% }
@@ -427,7 +409,6 @@ dialog .btn { margin-top: 28px }
   #synk-lab { grid-template-columns: 1fr; gap: 24px }
   .lab-copy { display: contents }
   .lab-controls { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; margin: 0 }
-  .lab-label, .lab-controls .swatches { grid-column: span 2 }
   .lab-label { margin-top: 0 }
   .segments { margin-top: 20px }
   .lab-preview { grid-row: 2; max-width: min(420px, 45svh); width: 100%; margin: auto }
@@ -448,8 +429,6 @@ dialog .btn { margin-top: 28px }
   .btn { padding-inline: 16px; font-size: 15px; height: 48px }
   .hero-actions .btn { padding-inline: 0; flex: 1; max-width: 200px }
   .showcase { max-width: clamp(300px, 41svh, 440px) }
-  .swatches { height: 52px }
-  .showcase .swatches { margin-top: -2% }
   .feature { min-height: 144px; padding: 20px 24px }
   .feature-art { width: 44%; right: -5%; top: 50%; translate: 0 -50% }
   .feature p { max-width: 65%; font-size: 14px; text-wrap: balance }
@@ -490,7 +469,6 @@ dialog .btn { margin-top: 28px }
 @media (max-width: 340px) {
   .hero-actions .btn svg { display: none }
   .segments span { padding-inline: 8px }
-  .swatches { padding-inline: 12px 4px }
   .developer-credit { font-size: 13px }
   .footer-links { font-size: 13px }
 }
@@ -507,9 +485,6 @@ dialog .btn { margin-top: 28px }
   .hero-actions .btn { flex: none; font-size: 14px; height: 44px; padding-inline: clamp(8px, 1.7vw, 16px) }
   .hero-actions svg { display: none }
   .showcase { width: 100%; max-width: clamp(236px, 68svh, 356px); margin-inline: auto }
-  .showcase .swatches { height: 46px; padding-inline: 4px }
-  .showcase .palette-icon { display: none }
-  .showcase .swatches label { width: 44px }
   .lab-preview { max-width: min(380px, 87svh) }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -523,10 +498,7 @@ dialog .btn { margin-top: 28px }
     transition-duration: 180ms, 180ms, 180ms, 220ms, 160ms, 180ms;
     transition-timing-function: var(--ease);
   }
-  .swatches label:active span { transform: scale(.85) }
   .device-icon { transition: color 140ms, background-color 140ms }
-  .swatches span svg { transition: opacity 140ms, transform 220ms cubic-bezier(.2,1.6,.4,1) }
-  .swatches span { transition: transform 160ms var(--ease) }
   h1 em, .lock-content, .lock-time span:last-child { transition: color 240ms }
   .tile { transition: background-color 200ms, border-radius 240ms var(--ease) }
   .mode-button svg, .menu-toggle svg { animation: icon-in 220ms var(--ease) }

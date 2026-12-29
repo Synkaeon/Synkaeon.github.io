@@ -1,6 +1,5 @@
 ---
 import { ArrowUpRight } from 'lucide-react';
-import Swatches from './Swatches.astro';
 import { github } from '../data';
 const settings = [
   { name: 'clock', label: 'Lock screen clock', options: ['Bold', 'Thin', 'Compact'] },
@@ -14,8 +13,6 @@ const settings = [
       <p>Preview a new look for your lock screen and Quick Settings.</p>
     </div>
     <div class="lab-controls">
-      <div class="lab-label">Accent color</div>
-      <Swatches group="lab-color" />
       {settings.map(({name, label, options})=> (
         <fieldset class="segments">
           <legend class="lab-label">{label}</legend>

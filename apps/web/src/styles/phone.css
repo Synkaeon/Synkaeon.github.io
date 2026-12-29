@@ -116,9 +116,6 @@
   object-fit: cover;
   z-index: -1;
 }
-html:not([data-color=Violet]) .wallpaper {
-  filter: hue-rotate(var(--tint)) saturate(.78);
-}
 .lock-content {
   position: absolute;
   top: 15cqw;
