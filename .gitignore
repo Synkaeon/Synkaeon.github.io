@@ -7,3 +7,6 @@ dist/
 *.log
 .test-output/
 showcase/
+
+# Local checkout of the OTA repo used by the build
+ota/

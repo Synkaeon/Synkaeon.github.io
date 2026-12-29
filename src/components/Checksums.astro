@@ -1,7 +1,7 @@
 ---
 import { Copy, Check } from 'lucide-react';
-import type { DemoFile } from '../demo';
-interface Props { file?: DemoFile }
+import type { RomFile } from '../ota';
+interface Props { file?: RomFile }
 const { file } = Astro.props;
 ---
 <dl class="checksums">
@@ -11,7 +11,7 @@ const { file } = Astro.props;
       <dt>{name}</dt>
       <dd>
         <code data-hash={key}>{file?.[key]}</code>
-        <button type="button" class="copy-hash" aria-label={'Copy sample '+name} title={'Copy '+name}>
+        <button type="button" class="copy-hash" aria-label={'Copy '+name} title={'Copy '+name}>
           <Copy size={17} className="copy" aria-hidden="true"/>
           <Check size={18} className="check" aria-hidden="true"/>
         </button>

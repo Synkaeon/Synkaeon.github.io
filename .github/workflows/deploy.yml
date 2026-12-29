@@ -3,7 +3,14 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Fired by the OTA repo whenever devices/, builds/ or changelogs/ change,
+  # so a release reaches the site within about a minute.
+  repository_dispatch:
+    types: [ota-update]
   workflow_dispatch:
+  # Safety net in case the OTA repo's dispatch ever stops firing.
+  schedule:
+    - cron: '17 */6 * * *'
 
 permissions:
   contents: read
@@ -12,7 +19,7 @@ permissions:
 
 concurrency:
   group: "pages"
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   deploy:
@@ -23,6 +30,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Checkout OTA data
+        uses: actions/checkout@v4
+        with:
+          repository: Synkaeon/OTA
+          ref: cnb
+          path: ota
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4

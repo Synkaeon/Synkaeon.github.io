@@ -23,9 +23,9 @@ The tests use the local Chrome installation through Playwright. Set `CHROME_CHAN
 
 ## Content and behavior
 
-- [Project profile](https://github.com/Synkaeon) and [device trees](https://github.com/Synkaeon-Devices) inform the showcase. Device data is a snapshot in [data.ts](src/data.ts). Update it when bring-up status changes.
-- Open `/downloads/` to browse the sample catalogue. Share a selection using a fragment such as `/downloads/#venus/recovery`. The `/recovery/` shortcut opens the POCO F5 recovery view.
-- [Demo data](src/demo.ts) supplies fictional builds, recovery files and changelogs. Download buttons only display previews. The copy controls use checksums generated from sample labels. **Never use these values to verify a real file.** The demo has no file hosting or OTA integration.
+- [Project profile](https://github.com/Synkaeon) and [device trees](https://github.com/Synkaeon-Devices) inform the showcase. Released devices, builds and changelogs are fetched from the [OTA repository](https://github.com/Synkaeon/OTA) through jsDelivr at build time ([ota.ts](src/ota.ts)); devices still in bring-up are listed in [data.ts](src/data.ts). The deploy workflow rebuilds every six hours, so new OTA releases reach the site without a manual push.
+- Open `/downloads/` to browse the catalogue. Share a selection using a fragment such as `/downloads/#marble/recovery`. The `/recovery/` shortcut opens the POCO F5 recovery view.
+- Download buttons link to the official build files, and the checksums shown are the ones published in the OTA repository. Verify a download against them before flashing.
 - [Synk Lab](https://github.com/Synkaeon/packages_apps_SynkLab) inspired the clock and Quick Settings controls. The mockups illustrate possible styles. They are not screenshots of a shipped build.
 - Both light and dark modes use the violet accent. The site follows the system theme unless a visitor selects another mode. Clock and tile styles reset on a new visit.
 - The device checks in [site.ts](src/site.ts) affect optional transitions only. A fine pointer, hover support, no reduced-motion preference, no reported data saving, at least four reported threads and at least 4 GB of memory when reported enable enhanced effects. Hardware signals are hints, not a benchmark. The page does not transmit them.

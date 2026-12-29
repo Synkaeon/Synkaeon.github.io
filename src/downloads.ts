@@ -7,7 +7,7 @@ const sheet = document.querySelector<HTMLDialogElement>('#device-sheet')!;
 const sidebar = document.querySelector<HTMLElement>('.device-picker')!;
 const options = document.querySelector<HTMLElement>('.picker-options')!;
 const search = document.querySelector<HTMLInputElement>('.device-search input')!;
-const preview = document.querySelector<HTMLDialogElement>('#file-preview')!;
+
 const narrow = matchMedia('(max-width: 900px)');
 
 // Hash routes work in both the hosted and offline catalogue, including Back/Forward.
@@ -19,7 +19,6 @@ function showRelease() {
   const active = releases.find(item => item.dataset.device === device) ?? releases[0];
   const view = views.find(link => link.dataset.view === tab) ?? views[0];
   const code = active.dataset.device!;
-  if (preview.open) preview.close();
   document.querySelector('.current-model')!.textContent = active.dataset.name!;
   document.querySelector('.current-code')!.textContent = code;
   for (const link of items) {
@@ -35,7 +34,7 @@ function showRelease() {
     panel.hidden = panel.dataset.panel !== view.dataset.view;
   }
   const title = active.dataset.name + ' · ' + view.textContent!.trim();
-  document.title = title + ' — Synkaeon Downloads (demo)';
+  document.title = title + ' — Synkaeon Downloads';
   document.getElementById('current-view')!.textContent = title;
 }
 
@@ -69,26 +68,12 @@ sheet.addEventListener('close', () => {
   filterDevices();
 });
 
-for (const button of all('[data-file]')) {
-  button.addEventListener('click', () => {
-    const file = button.dataset;
-    preview.querySelector('strong')!.textContent = file.file!;
-    preview.querySelector('small')!.textContent =
-      releases.find(item => !item.hidden)!.dataset.name + ' · ' + file.size;
-    for (const hash of preview.querySelectorAll<HTMLElement>('[data-hash]')) {
-      hash.textContent = file[hash.dataset.hash!]!;
-    }
-    preview.showModal();
-  });
-}
-
 let timeout: number;
 function resetFeedback() {
   clearTimeout(timeout);
   for (const node of all('.copy-status')) node.textContent = '';
   for (const button of all('.copied')) button.classList.remove('copied');
 }
-preview.addEventListener('close', resetFeedback);
 window.addEventListener('hashchange', resetFeedback);
 for (const button of all('.copy-hash')) {
   button.addEventListener('click', async () => {
@@ -98,7 +83,7 @@ for (const button of all('.copy-hash')) {
     try {
       await navigator.clipboard.writeText(code.textContent!);
       button.classList.add('copied');
-      status.textContent = code.dataset.hash === 'md5' ? 'Sample MD5 copied' : 'Sample SHA-256 copied';
+      status.textContent = code.dataset.hash === 'md5' ? 'MD5 copied' : 'SHA-256 copied';
     } catch {
       const selection = window.getSelection();
       selection?.selectAllChildren(code);

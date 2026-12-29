@@ -2,6 +2,7 @@
 import { getImage } from 'astro:assets';
 import { ArrowDown, ArrowRight, ArrowUpRight, FlaskConical, Smartphone, X } from 'lucide-react';
 import { devices, github } from '../data';
+import { catalogue } from '../ota';
 import Site from '../components/Site.astro';
 import { Phones } from '../components/Phone';
 import Orbit from '../components/Orbit.astro';
@@ -17,7 +18,7 @@ const features = [
 ];
 ---
 <Site title="Synkaeon — Custom Android ROM"
-  description="Explore Synkaeon, a custom Android ROM. Try clock styles and Quick Settings in Synk Lab and see which devices are in development.">
+  description="Explore Synkaeon, a custom Android ROM. Try clock styles and Quick Settings in Synk Lab and browse official builds for supported devices.">
     <main id="content">
       <section class="shell hero" aria-labelledby="headline">
         <div class="intro">
@@ -62,8 +63,17 @@ const features = [
 
       <section id="devices" class="shell content-section">
         <h2>Devices</h2>
-        <p>These devices are in development. <a class="catalogue-link" href="/downloads/">Preview the downloads catalogue <ArrowRight size={16}/></a></p>
+        <p>Official builds ship through the <a class="catalogue-link" href="/downloads/">downloads catalogue</a>; the rest are in development.</p>
         <div class="device-list">
+          {catalogue.map((device) => (
+            <button type="button" data-dialog={device.code} aria-haspopup="dialog">
+              <span class="device-icon"><Smartphone /></span>
+              <span class="device-name">{device.name}{device.alias && <small>{device.alias}</small>}</span>
+              <span class="codename">{device.code}</span>
+              <span class="status">Official</span>
+              <ArrowRight size={21}/>
+            </button>
+          ))}
           {devices.map((device) => (
             <button type="button" data-dialog={device.code} aria-haspopup="dialog">
               <span class="device-icon"><Smartphone /></span>
@@ -76,13 +86,24 @@ const features = [
         </div>
       </section>
     </main>
-    {devices.map(({code, name, alias})=> (
+    {catalogue.map(({code, name, alias, oem, builds}) => (
       <dialog id={code} aria-labelledby={code+'-title'}>
         <form method="dialog"><button class="icon-button" aria-label="Close"><X /></button></form>
         <div class="eyebrow">{code} · Android 17</div>
         <h2 id={code+'-title'}>{name}</h2>
         {alias && <div class="alias">{alias}</div>}
-        <p>Explore sample builds and recovery files for this device. The catalogue preview doesn’t serve real downloads.</p>
+        <p>Synkaeon {builds[0].version} is ready. Grab the build with verified checksums from the downloads catalogue.</p>
+        <a class="btn primary" href={'/downloads/#'+code}>Get Synkaeon {builds[0].version} <ArrowRight size={18}/></a>
+        <a class="catalogue-link device-source" href={'https://github.com/Synkaeon-Devices/device_'+oem+'_'+code}>View device source <ArrowUpRight size={16}/></a>
+      </dialog>
+    ))}
+    {devices.map(({code, name, alias}) => (
+      <dialog id={code} aria-labelledby={code+'-title'}>
+        <form method="dialog"><button class="icon-button" aria-label="Close"><X /></button></form>
+        <div class="eyebrow">{code} · Android 17</div>
+        <h2 id={code+'-title'}>{name}</h2>
+        {alias && <div class="alias">{alias}</div>}
+        <p>This device is in bring-up. Explore sample builds and recovery files for it in the catalogue preview.</p>
         <a class="btn primary" href={'/downloads/#'+code}>Preview downloads <ArrowRight size={18}/></a>
         <a class="catalogue-link device-source" href={'https://github.com/Synkaeon-Devices/device_xiaomi_'+code}>View device source <ArrowUpRight size={16}/></a>
       </dialog>

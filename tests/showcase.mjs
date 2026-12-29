@@ -104,8 +104,9 @@ try {
   await waitForSection(page, '#devices');
   for (const id of ['marble','raphael','venus']) {
     const row = page.locator('[data-dialog='+id+']');
-    const before = await geometry(row);
     await row.hover();
+    // Hover may scroll the row into view; the baseline must not punish that.
+    const before = await geometry(row);
     await page.mouse.down();
     await row.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
     assert.deepEqual(await geometry(row), before);

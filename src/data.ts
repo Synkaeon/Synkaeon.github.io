@@ -4,8 +4,9 @@ export const community = [
   { name: 'Discord', href: 'https://discord.gg/kRJuWw3cHW' },
   { name: 'X / Twitter', href: 'https://x.com/synkaeon' },
 ];
+// Devices still in bring-up. Released devices come from the OTA repository
+// through src/ota.ts and are rendered alongside these on the homepage.
 export const devices = [
-  { name: 'POCO F5', alias: 'Redmi Note 12 Turbo', code: 'marble' },
   { name: 'Redmi K20 Pro', alias: 'Mi 9T Pro', code: 'raphael' },
   { name: 'Mi 11', alias: '', code: 'venus' },
 ] as const;

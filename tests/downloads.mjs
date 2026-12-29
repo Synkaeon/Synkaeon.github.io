@@ -23,51 +23,46 @@ export async function checkDownloads(browser, url, audit) {
   });
   await page.goto(url);
   await page.click('nav a[href="/downloads/"]');
+  await page.waitForSelector('.picker-options [data-code=marble]');
+  await page.click('.picker-options [data-code=marble]');
   await page.waitForSelector('[data-device=marble] [data-panel=latest]');
   assert.equal(await page.locator('.swatches').count(),0);
   await page.evaluate(()=>document.fonts.ready);
   await audit(page, 'downloads');
-  assert.equal(await page.locator('.build-browser a:not([href^="#"]), [download]').count(),0);
+  // The catalogue links straight to the OTA host, but nothing auto-downloads.
+  const romLink = page.locator('[data-device=marble] .rom-action');
+  assert.equal(await romLink.count(), 1);
+  assert.match(await romLink.getAttribute('href') ?? '', /^https:\/\/pixeldrain\.com\//);
+  assert.equal(await page.locator('.build-browser a[download]').count(),0);
   await page.context().setOffline(true);
   await page.fill('.device-search input', 'unlisted');
   await page.waitForSelector('.no-match');
-  await page.fill('.device-search input', 'mi 9t');
+  await page.fill('.device-search input', 'k90');
   assert.equal(await page.locator('.picker-options a:visible').count(), 1);
-  await page.click('[data-code=raphael]');
-  await page.waitForSelector('[data-device=raphael] .rom-action');
+  await page.click('[data-code=myron]');
+  await page.waitForSelector('[data-device=myron] .rom-action');
   await page.fill('.device-search input', '');
   await page.click('[data-code=marble]');
   await page.waitForSelector('[data-device=marble] .rom-action');
-  const modal = page.locator('#file-preview');
-  async function checkFile(button) {
-    const filename = await button.getAttribute('data-file');
-    await button.click();
-    await modal.waitFor();
-    assert.equal(await modal.locator('strong').textContent(),filename);
-    for (const [hash,size] of [['sha256',64],['md5',32]]) {
-      const text = await modal.locator('[data-hash='+hash+']').textContent();
-      assert.equal(text.length,size);
-      assert.equal(text, await button.getAttribute('data-'+hash));
-      await modal.locator('dd:has([data-hash='+hash+']) button').click();
-      assert.equal(await page.evaluate(()=>window.copiedText),text);
-    }
-    await page.keyboard.press('Escape');
-    await modal.waitFor({state:'hidden'});
+  // Real checksums for the ROM zip, copied without touching the clipboard.
+  for (const [hash,size] of [['sha256',64],['md5',32]]) {
+    const code = page.locator('[data-device=marble] .verify [data-hash='+hash+']');
+    const text = await code.textContent();
+    assert.equal(text?.length, size);
+    await page.locator('[data-device=marble] .verify dd:has([data-hash='+hash+']) button').click();
+    assert.equal(await page.evaluate(()=>window.copiedText), text);
   }
-  await checkFile(page.locator('.rom-action:visible'));
   await page.click('[data-view=recovery]');
-  await checkFile(page.locator('[data-file="recovery.img"]:visible'));
+  await page.waitForSelector('[data-device=marble] [data-panel=recovery] .empty');
   await page.click('[data-view=archive]');
-  await checkFile(page.locator('[data-panel=archive] [data-file]:visible').first());
-  await page.goBack();
-  await page.waitForSelector('[data-panel=recovery]:visible');
+  await page.waitForSelector('[data-device=marble] [data-panel=archive] .empty');
   await page.click('[data-view=changelog]');
   await page.waitForSelector('.release-notes:visible');
   await page.context().setOffline(false);
   await page.goto(new URL('recovery/',url).href);
   await page.waitForSelector('[data-view=recovery][aria-current=page]');
-  await page.click('[data-code=venus]');
-  await page.waitForSelector('[data-device=venus] [data-panel=recovery]');
+  await page.click('[data-code=mumba]');
+  await page.waitForSelector('[data-device=mumba] [data-panel=recovery]');
   await page.setViewportSize({width: 768,height: 375});
   await page.click('.mobile-picker');
   await page.waitForSelector('#device-sheet[open]');
@@ -79,12 +74,12 @@ export async function checkDownloads(browser, url, audit) {
   await page.click('.mobile-picker');
   await page.fill('.device-search input', 'missing');
   await page.setViewportSize({width: 1300,height: 800});
-  await page.waitForSelector('.device-picker [data-code=venus]');
+  await page.waitForSelector('.device-picker [data-code=mumba]');
   assert.equal(await page.locator('dialog[open]').count(), 0);
   for(const width of [1440,1024,901,841,768,390,320]) {
     await page.setViewportSize({width,height:844});
     await page.click('[data-view=latest]');
-    await page.waitForSelector('[data-device=venus] .rom-action');
+    await page.waitForSelector('[data-device=mumba] .rom-action');
     assert.ok(await page.evaluate(()=>[...document.querySelectorAll(
       '.site-head,.catalogue,.mobile-picker,.view-links,.view-links a,.checksums,.checksums code'
     )].every(el=>el.scrollWidth<=el.clientWidth+1)), 'Overflow at '+width);
@@ -95,9 +90,9 @@ export async function checkDownloads(browser, url, audit) {
   monitor(phone);
   phone.setDefaultTimeout(4500);
   await phone.goto(url);
-  await phone.tap('[data-dialog=venus]');
-  await phone.tap('#venus .btn');
-  await phone.waitForSelector('[data-device=venus] .rom-action');
+  await phone.tap('[data-dialog=marble]');
+  await phone.tap('#marble .btn');
+  await phone.waitForSelector('[data-device=marble] [data-panel=latest]');
   await phone.tap('[data-view=recovery]');
   await phone.tap('.mobile-picker');
   await phone.waitForSelector('#device-sheet[open]');
@@ -107,19 +102,18 @@ export async function checkDownloads(browser, url, audit) {
   await phone.tap('#device-sheet [data-code=marble]');
   await phone.waitForSelector('[data-device=marble] [data-panel=recovery]');
   await phone.locator('#device-sheet').waitFor({state:'hidden'});
-  assert.equal(await phone.locator('.current-model').textContent(), 'POCO F5');
+  assert.equal(await phone.locator('.current-model').textContent(), 'Poco F5');
   await phone.tap('.mobile-picker');
-  assert.equal(await phone.locator('#device-sheet [data-code]:visible').count(),3);
-  await phone.tap('#device-sheet [data-code=marble]');
-  await phone.locator('#device-sheet').waitFor({state:'hidden'});
-  await phone.locator('.file-list:visible li').filter({hasText: 'dtbo.img'}).tap({position:{x:60,y:28}});
-  await phone.waitForSelector('#file-preview[open]');
-  assert.equal(await phone.locator('#file-preview strong').textContent(), 'dtbo.img');
-  await audit(phone,'recovery preview');
-  await phone.tap('#file-preview button[aria-label="Close preview"]');
+  // The catalogue is live OTA data — compare against the picker's own size.
+  assert.equal(
+    await phone.locator('#device-sheet [data-code]:visible').count(),
+    await phone.locator('#device-sheet [data-code]').count(),
+  );
+  await phone.tap('#device-sheet [data-code=myron]');
+  await phone.waitForSelector('[data-device=myron] [data-panel=latest]');
   await phone.tap('header .brand');
   await phone.waitForSelector('#headline');
   await phone.close();
   assert.deepEqual(errors,[]);
-  console.log('Passed catalogue, recovery, checksum, navigation and mock-only download checks.');
+  console.log('Passed catalogue, checksum, navigation, offline and download-link checks.');
 }
