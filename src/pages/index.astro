@@ -1,6 +1,6 @@
 ---
 import { getImage } from 'astro:assets';
-import { ArrowDown, ArrowRight, ArrowUpRight, Images, Smartphone, X } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, Download, Smartphone, X } from 'lucide-react';
 import { devices, github } from '../data';
 import { catalogue } from '../ota';
 import Site from '../components/Site.astro';
@@ -25,10 +25,9 @@ const features = [
         <div class="intro">
           <h1 id="headline">Make it <em>yours.</em></h1>
           <p>Synkaeon is a custom Android ROM. Preview the lock screen, Quick Settings and more, then find a build for your device.</p>
-          <div class="hero-actions flex items-center flex-wrap gap-4">
-            <a href="#devices" class="btn primary"><Smartphone size={21} />Browse devices</a>
-            <a href="#screenshots" class="btn secondary"><Images size={21} />View gallery</a>
-          </div>
+          <a href="/downloads/" class="btn primary hero-download">
+            <Download size={21} aria-hidden="true" />Download for your device
+          </a>
         </div>
         <div class="showcase">
           <div class="scene" role="img" aria-label="Concept previews of the Synkaeon lock screen and Quick Settings panel">

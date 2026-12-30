@@ -86,14 +86,28 @@ nav > a, summary {
   list-style-type: none;
   gap: 7px;
   border-radius: 999px;
-  padding: 0 20px;
+  padding: 0 16px;
   height: 42px;
   font-weight: 520;
   color: var(--muted);
   font-size: 16px;
 }
-nav a[aria-current] { color: var(--bright); background: var(--soft) }
-[data-mode=light] nav a[aria-current] { color: var(--deep) }
+nav a[aria-current], .community[open] summary { color: var(--accent) }
+@media (min-width: 841px) {
+  nav { margin-inline-start: auto }
+  nav > a { position: relative }
+  nav > a::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 20px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+  }
+  nav > a:is([aria-current], :focus-visible)::after { transform: scaleX(1) }
+}
 summary::-webkit-details-marker { display: none }
 .community { position: relative }
 .community[open] summary svg { transform: rotate(180deg) }
@@ -115,8 +129,8 @@ summary::-webkit-details-marker { display: none }
   background: var(--surface);
 }
 .icon-button { width: 46px }
-.github { gap: 10px; padding: 0 18px; font-weight: 550; font-size: 15px }
-.github svg:last-child { margin-left: -4px; color: var(--muted) }
+.github { gap: 10px; padding: 0 18px; font-weight: 550; font-size: 15px; background: var(--soft); color: var(--accent) }
+.github svg:last-child { margin-left: -4px }
 .menu-toggle { display: none }
 .mode-button, .menu-toggle { position: relative }
 .mode-button svg, .menu-toggle svg { position: absolute }
@@ -156,7 +170,6 @@ h1 {
   line-height: 1.52;
   text-wrap: pretty;
 }
-.hero-actions { margin-top: clamp(28px, 2.55vw, 40px) }
 .btn {
   display: inline-flex;
   gap: 10px;
@@ -168,6 +181,11 @@ h1 {
   border-radius: 999px;
 }
 .primary { background: var(--accent); color: var(--on-accent) }
+.hero-download {
+  width: min(100%, 24em);
+  margin-top: clamp(28px, 2.55vw, 40px);
+  font-size: clamp(17px, 1.3vw, 18px);
+}
 .secondary { color: var(--text); border: 1px solid color-mix(in srgb, var(--text) 30%, var(--base)) }
 .secondary svg { color: var(--accent) }
 .showcase {
@@ -297,8 +315,11 @@ dialog .alias { color: var(--muted); font-size: 19px; margin-top: 6px }
 dialog .btn { margin-top: 28px }
 
 @media (hover:hover) {
-  nav a:hover, summary:hover, .secondary:hover { background-color: var(--hover); color: var(--text) }
-  .github:hover, .icon-button:not(:disabled):hover, .device-list button:hover { background-color: var(--surface-up) }
+  nav > a:hover, summary:hover { color: var(--accent) }
+  nav > a:hover::after { transform: scaleX(1) }
+  .community-list a:hover, .secondary:hover { background-color: var(--hover); color: var(--text) }
+  .github:hover { background-color: color-mix(in srgb, var(--accent) 12%, var(--soft)) }
+  .icon-button:not(:disabled):hover, .device-list button:hover { background-color: var(--surface-up) }
   .secondary:hover { border-color: var(--accent) }
   .primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--text)) }
   .footer-links a:hover, .developer-credit a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px }
@@ -313,7 +334,6 @@ dialog .btn { margin-top: 28px }
   .hero { padding-top: 24px }
   .intro p { max-width: 23em }
   .btn { padding-inline: 20px }
-  .hero-actions { gap: 12px }
   .feature { border-radius: 28px; min-height: 194px }
   .feature p { font-size: 15px }
 }
@@ -324,7 +344,6 @@ dialog .btn { margin-top: 28px }
   .intro p { max-width: 20em; font-size: 17px }
   .btn { font-size: 15px; padding-inline: 16px; height: 50px; gap: 8px }
   .btn svg { width: 18px }
-  .hero-actions { gap: 8px }
   .feature-art { top: 31% }
   .feature p { max-width: 72% }
   .device-list button { gap: 16px; padding-inline: 20px }
@@ -364,13 +383,13 @@ dialog .btn { margin-top: 28px }
     border-radius: 28px;
   }
   nav > a, summary { justify-content: space-between; padding-inline: 20px; height: 48px }
+  nav a[aria-current] { background: var(--soft) }
   .community-list { position: relative; top: auto; padding-inline: 16px; box-shadow: none; border: 0 }
   .hero { grid-template-columns: 1fr; gap: 20px; padding-block: 28px 40px }
   .intro { text-align: center; padding-bottom: 0 }
   .intro p { margin-inline: auto }
   h1 { font-size: clamp(76px,14vw,104px); margin: 20px 0 }
   .intro p { font-size: 18px; max-width: 25em }
-  .hero-actions { justify-content: center; gap: 12px }
   .btn { padding-inline: 20px; font-size: 16px }
   .showcase { max-width: clamp(365px, 41svh, 520px); width: 100%; margin-inline: auto }
   .features { grid-template-columns: 1fr; gap: 12px }
@@ -389,9 +408,8 @@ dialog .btn { margin-top: 28px }
   .hero { padding-block: clamp(16px, 2.2svh, 28px) 32px; gap: 12px }
   h1 { font-size: clamp(60px, 17vw, 88px); margin: 16px 0 }
   .intro p { font-size: 16px; max-width: 23em; line-height: 1.45; text-wrap: balance }
-  .hero-actions { gap: 8px; margin-top: 20px }
   .btn { padding-inline: 16px; font-size: 15px; height: 48px }
-  .hero-actions .btn { padding-inline: 0; flex: 1; max-width: 200px }
+  .hero-download { margin-top: 20px; height: 52px; font-size: 16px; padding-inline: 12px }
   .showcase { max-width: clamp(300px, 41svh, 440px) }
   .feature { min-height: 144px; padding: 20px 24px }
   .feature-art { width: 44%; right: -5%; top: 50%; translate: 0 -50% }
@@ -422,11 +440,8 @@ dialog .btn { margin-top: 28px }
 @media (max-width: 380px) {
   .brand { width: 120px }
   .head-actions { gap: 4px }
-  .hero-actions .btn { font-size: 14px; gap: 5px }
-  .hero-actions .btn svg { width: 16px }
 }
 @media (max-width: 340px) {
-  .hero-actions .btn svg { display: none }
   .developer-credit { font-size: 13px }
   .footer-links { font-size: 13px }
 }
@@ -438,15 +453,16 @@ dialog .btn { margin-top: 28px }
   .intro { padding: 0; text-align: left }
   h1 { font-size: clamp(44px, 14svh, 72px); margin: 12px 0 }
   .intro p { margin: 0; font-size: 14px; max-width: min(95%, 24em); line-height: 1.45 }
-  .hero-actions { margin-top: 16px; justify-content: start; gap: 8px }
-  .hero-actions .btn { flex: none; font-size: 14px; height: 44px; padding-inline: clamp(8px, 1.7vw, 16px) }
-  .hero-actions svg { display: none }
+  .hero-download { margin-top: 16px; font-size: 14px; height: 44px; padding-inline: 8px }
   .showcase { width: 100%; max-width: clamp(236px, 68svh, 356px); margin-inline: auto }
 }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth }
-  /* Hover is a static color cue. Only pressing a control changes its size. */
-  .btn, .icon-button, .github { transition: scale var(--control-time) var(--ease) }
+  nav > a::after { transition: transform var(--panel-time) var(--ease) }
+  nav a, summary, .feature, .device-list button, .btn, .icon-button, .github {
+    transition: color var(--control-time) var(--ease), background-color var(--control-time) var(--ease),
+      border-color var(--control-time) var(--ease), scale var(--control-time) var(--ease);
+  }
   .btn:active { scale: .985 }
   .icon-button:not(:disabled):active, .github:active { scale: .97 }
   h1 em { transition: color var(--panel-time) var(--ease) }

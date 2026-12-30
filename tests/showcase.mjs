@@ -44,11 +44,12 @@ const geometry = locator => locator.evaluate(el => {
   return { x, y, width, height, scrollY };
 });
 
-async function checkStaticHover(locator) {
+async function checkStableHover(locator) {
   await locator.hover();
   const effects = await locator.evaluate(el => el.getAnimations({subtree: true})
-    .map(animation => animation.transitionProperty ?? animation.animationName));
-  assert.deepEqual(effects, [], 'Hover should not animate ' + locator);
+    .map(animation => animation.transitionProperty ?? animation.animationName)
+    .filter(property => !['color', 'background-color', 'border-color'].includes(property)));
+  assert.deepEqual(effects, [], 'Hover should only animate colors on ' + locator);
 }
 
 try {
@@ -92,13 +93,17 @@ try {
   await page.waitForSelector('html[data-mode=light]');
   assert.equal(await page.locator('.swatches, [aria-label="Accent color"]').count(), 0);
   assert.equal(await page.locator('h1 em').evaluate(el => getComputedStyle(el).color), 'rgb(84, 62, 177)');
-  for (const selector of ['.hero-actions .primary', '.hero-actions .secondary', '.feature.gallery', '.back-top', '.github']) {
-    await checkStaticHover(page.locator(selector));
+  const download = page.getByRole('link', { name: 'Download for your device', exact: true });
+  assert.equal(await page.locator('.hero a').count(), 1);
+  assert.equal(await page.locator('nav [aria-current="page"]').innerText(), 'Home');
+  assert.match(await download.evaluate(el => getComputedStyle(el).transitionProperty), /background-color/);
+  for (const control of [download, page.locator('.feature.gallery'), page.locator('.back-top'), page.locator('.github')]) {
+    await checkStableHover(control);
   }
   await page.click('.community summary');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.community[open]').count(), 0);
-  await page.getByRole('link', { name: 'View gallery', exact: true }).click();
+  await page.click('nav a[href="#screenshots"]');
   await waitForSection(page, '#screenshots');
   assert.equal(await page.locator('#screens-title').innerText(), 'Gallery');
   assert.equal(await page.locator('.feature.gallery h2').innerText(), 'Gallery');
@@ -135,7 +140,7 @@ try {
     await waitForSection(page, '#development');
     assert.equal(await page.locator('dialog[open]').count(), 0);
   }
-  await page.click('.hero-actions .primary');
+  await page.click('nav a[href="#devices"]');
   await waitForSection(page, '#devices');
   for (const [code, name] of Object.entries({
     marble: 'POCO F5', mona: 'Moto G Stylus (2025)', mumba: 'Moto G57 Power',
@@ -147,7 +152,7 @@ try {
   assert.equal(await page.locator('#myron .alias').textContent(), 'REDMI K90 Pro Max');
   for (const id of ['marble','raphael','venus']) {
     const row = page.locator('[data-dialog='+id+']');
-    await checkStaticHover(row);
+    await checkStableHover(row);
     // Hover may scroll the row into view; the baseline must not punish that.
     const before = await geometry(row);
     await page.mouse.down();
@@ -171,15 +176,18 @@ try {
   for (const width of [1920, 1440, 1280, 1024, 900, 841, 840, 768, 620, 412, 390, 360, 320]) {
     await page.setViewportSize({ width, height: 800 });
     const ok = await page.evaluate(() => {
-      const actions = [...document.querySelectorAll('.hero-actions a')];
+      const action = document.querySelector('.hero-download');
+      const label = document.createRange();
+      label.selectNodeContents(action.lastChild);
+      const header = document.querySelector('.site-head');
       const galleryHead = document.querySelector('.gallery-head');
       const headline = document.querySelector('#headline');
       const lines = Math.round(headline.offsetHeight / parseFloat(getComputedStyle(headline).lineHeight));
       return document.body.scrollWidth <= innerWidth && galleryHead.scrollWidth <= galleryHead.clientWidth + 1
-        && actions.every(a => a.scrollWidth <= a.clientWidth + 1)
-        && actions[0].offsetTop === actions[1].offsetTop && lines === 2;
+        && header.scrollWidth <= header.clientWidth + 1
+        && action.scrollWidth <= action.clientWidth + 1 && label.getClientRects().length === 1 && lines === 2;
     });
-    if (!ok) issues.push(['Overflow, wrapped buttons or unexpected headline wrapping',width]);
+    if (!ok) issues.push(['Overflow or unexpected button or headline wrapping', width]);
   }
   await page.focus('.menu-toggle');
   await page.keyboard.press('Enter');
@@ -209,7 +217,7 @@ try {
   await page.waitForSelector('html[data-mode=dark]');
   await page.locator('h1 em').evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
   assert.equal(await page.locator('h1 em').evaluate(el => getComputedStyle(el).color), 'rgb(191, 177, 255)');
-  await page.click('.hero-actions .primary');
+  await page.click('nav a[href="#devices"]');
   await waitForSection(page, '#devices');
   await page.click('[data-dialog=venus]');
   await page.waitForSelector('dialog#venus[open]');
@@ -218,6 +226,7 @@ try {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   assert.equal(await page.locator('html.effects').count(), 0);
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto');
+  assert.equal(await download.evaluate(el => getComputedStyle(el).transitionDuration), '0s');
   const phone = await browser.newPage({ viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true, colorScheme: 'light' });
   phone.setDefaultTimeout(5000);
   phone.on('pageerror', error => issues.push(error.message));
@@ -266,7 +275,7 @@ try {
   assert.ok(await visible(phone.locator('.site-head')));
   await phone.setViewportSize({width: 720, height: 375});
   assert.ok(await visible(heroPhones));
-  assert.ok(await visible(phone.locator('.hero-actions .primary')));
+  assert.ok(await visible(phone.locator('.hero-download')));
   await phone.close();
   await checkDownloads(browser, url, audit);
   assert.deepEqual(issues, []);

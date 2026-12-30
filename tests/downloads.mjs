@@ -22,7 +22,10 @@ export async function checkDownloads(browser, url, audit) {
     }});
   });
   await page.goto(url);
-  await page.click('nav a[href="/downloads/"]');
+  assert.equal(await page.locator('nav a[href="/downloads/"]').innerText(), 'Downloads');
+  await page.getByRole('link', { name: 'Download for your device', exact: true }).click();
+  await page.waitForURL(new URL('downloads/', url).href);
+  assert.equal(await page.locator('nav [aria-current="page"]').innerText(), 'Downloads');
   await page.waitForSelector('.picker-options [data-code=marble]');
   await page.waitForSelector('.rom-action:visible');
   for (const hash of ['raphael', 'venus/recovery', 'unknown', '/latest']) {
