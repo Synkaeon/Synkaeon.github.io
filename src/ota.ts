@@ -113,6 +113,10 @@ const fullDate = (seconds: number) =>
     day: 'numeric', month: 'short', year: 'numeric',
   });
 
+// The OTA files need a direct link for the Updater. Visitors get the page of the file.
+const pageLink = (url: string) =>
+  url.replace(/^https:\/\/pixeldrain\.com\/api\/file\/(\w+).*$/, 'https://pixeldrain.com/u/$1');
+
 function firstResponse(data: unknown): Record<string, unknown> | undefined {
   if (!data || typeof data !== 'object' || !('response' in data) || !Array.isArray(data.response)) return;
   const row = data.response[0];
@@ -160,7 +164,7 @@ async function loadDevice(code: string): Promise<Device | null> {
       md5: String(release.md5 ?? ''),
       version: String(release.version ?? '1.0'),
       date: fullDate(Number(release.timestamp)),
-      download: String(release.download),
+      download: pageLink(String(release.download)),
     }] : [],
     recovery: [profile.initial_installation_images, profile.extra_images]
       .flatMap(images => Array.isArray(images) ? images.map(String) : []),
