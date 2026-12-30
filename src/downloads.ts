@@ -75,26 +75,26 @@ sheet.addEventListener('close', () => {
   filterDevices();
 });
 
+const copyStatus = document.querySelector<HTMLElement>('.copy-status')!;
 let timeout: number;
 function resetFeedback() {
   clearTimeout(timeout);
-  for (const node of all('.copy-status')) node.textContent = '';
+  copyStatus.textContent = '';
   for (const button of all('.copied')) button.classList.remove('copied');
 }
 window.addEventListener('hashchange', resetFeedback);
 for (const button of all('.copy-hash')) {
   button.addEventListener('click', async () => {
     const code = button.parentElement!.querySelector('code')!;
-    const status = button.closest('dialog, main')!.querySelector(':scope > .copy-status')!;
     resetFeedback();
     try {
       await navigator.clipboard.writeText(code.textContent!);
       button.classList.add('copied');
-      status.textContent = code.dataset.hash === 'md5' ? 'MD5 copied' : 'SHA-256 copied';
+      copyStatus.textContent = code.dataset.hash === 'md5' ? 'MD5 copied' : 'SHA-256 copied';
     } catch {
       const selection = window.getSelection();
       selection?.selectAllChildren(code);
-      status.textContent = 'Checksum selected. Use Copy to save it.';
+      copyStatus.textContent = 'Checksum selected. Use Copy to save it.';
     }
     timeout = window.setTimeout(resetFeedback, 2200);
   });
