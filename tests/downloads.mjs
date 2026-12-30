@@ -65,11 +65,21 @@ export async function checkDownloads(browser, url, audit) {
     assert.equal(text?.length, size);
     await page.locator('[data-device=marble] .verify dd:has([data-hash='+hash+']) button').click();
     assert.equal(await page.evaluate(()=>window.copiedText), text);
+    assert.equal(await page.locator('.copy-status').textContent(), hash === 'md5' ? 'MD5 copied' : 'SHA-256 copied');
+    assert.equal(await page.locator('.copy-hash.copied').count(), 1);
   }
   await page.click('[data-view=recovery]');
   await page.waitForSelector('[data-device=marble] [data-panel=recovery] .file-list');
+  assert.equal(await page.locator('.copy-status').textContent(), '');
+  assert.equal(await page.locator('.copy-hash.copied').count(), 0);
   await page.click('[data-view=archive]');
   await page.waitForSelector('[data-device=marble] [data-panel=archive] .empty');
+  await page.waitForFunction(() => {
+    const tabs = document.querySelector('.view-links');
+    const active = tabs.querySelector('[aria-current]');
+    const offset = new DOMMatrix(getComputedStyle(tabs, '::before').transform).m41;
+    return Math.abs(offset - (active.offsetLeft - tabs.firstElementChild.offsetLeft)) < 1;
+  });
   await page.click('[data-view=changelog]');
   await page.waitForSelector('.release-notes:visible');
   await page.context().setOffline(false);
@@ -132,6 +142,10 @@ export async function checkDownloads(browser, url, audit) {
   await phone.tap('.mobile-picker');
   await phone.tap('#device-sheet [data-code=mona]');
   await phone.waitForSelector('[data-device=mona] .rom-action');
+  await phone.emulateMedia({ reducedMotion: 'reduce' });
+  await phone.tap('[data-view=recovery]');
+  await phone.waitForSelector('[data-device=mona] [data-panel=recovery]');
+  assert.equal(await phone.evaluate(() => document.getAnimations().length), 0);
   assert.equal(await phone.locator('.current-model').textContent(), 'Moto G Stylus (2025)');
   await phone.tap('header .brand');
   await phone.waitForSelector('#headline');

@@ -2,6 +2,7 @@ const all = <T extends HTMLElement = HTMLElement>(selector: string) =>
   [...document.querySelectorAll<T>(selector)];
 const items = all<HTMLAnchorElement>('[data-code]');
 const views = all<HTMLAnchorElement>('[data-view]');
+const viewLinks = document.querySelector<HTMLElement>('.view-links')!;
 const releases = all('article[data-device]');
 const sheet = document.querySelector<HTMLDialogElement>('#device-sheet')!;
 const sidebar = document.querySelector<HTMLElement>('.device-picker')!;
@@ -25,7 +26,8 @@ function showRelease() {
   currentCode.textContent = code ?? '';
   currentCode.hidden = !active;
   document.querySelector<HTMLElement>('.unavailable')!.hidden = !!active;
-  document.querySelector<HTMLElement>('.view-links')!.hidden = !active;
+  viewLinks.hidden = !active;
+  viewLinks.style.setProperty('--tab-index', String(views.indexOf(view)));
   for (const link of items) {
     link.href = route(link.dataset.code!, view.dataset.view!);
     link.ariaCurrent = link.dataset.code === code ? 'true' : null;

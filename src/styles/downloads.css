@@ -35,7 +35,7 @@
 .picker-options a[aria-current] { background: var(--soft); color: var(--accent) }
 .catalogue small { display: block; color: var(--muted); font-size: 14px; font-weight: 420; margin-top: 3px }
 .picked { margin-left: auto }
-.picker-options a:not([aria-current]) .picked { visibility: hidden }
+.picker-options a:not([aria-current]) .picked { opacity: 0; transform: scale(.7) }
 .mini-phone {
   position: relative;
   width: 30px;
@@ -72,15 +72,28 @@
 #device-sheet .picked { flex-shrink: 0 }
 #device-sheet .mini-phone { width: 26px; height: 50px }
 .view-links {
+  --tab-gap: 4px;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--tab-gap);
   padding: 5px;
   background: var(--surface);
   border-radius: 36px;
   margin-bottom: 20px;
 }
+/* Slide one background behind the links without changing their hit areas. */
+.view-links::before {
+  content: "";
+  grid-area: 1 / 1;
+  border-radius: 28px;
+  background: var(--soft);
+  pointer-events: none;
+  transform: translateX(calc(var(--tab-index, 0) * (100% + var(--tab-gap))));
+}
+.view-links a:first-child { grid-column: 1 }
 .view-links a {
+  grid-row: 1;
+  position: relative;
   color: var(--muted);
   font-weight: 540;
   border-radius: 28px;
@@ -89,7 +102,7 @@
   justify-content: center;
   white-space: nowrap;
 }
-.view-links a[aria-current] { background: var(--accent); color: var(--on-accent) }
+.view-links a[aria-current] { color: var(--accent) }
 .rom-banner {
   position: relative;
   isolation: isolate;
@@ -136,9 +149,10 @@
 .checksums dd { gap: 12px; justify-content: space-between; min-width: 0 }
 .checksums code { overflow-wrap: anywhere; line-height: 1.55; font-size: 13px; user-select: all }
 .copy-hash, .file-action { flex-shrink: 0; height: 44px; width: 44px; border-radius: 50%; justify-content: center }
-.copy-hash { color: var(--muted) }
-.copy-hash .check, .copied .copy { display: none }
-.copied .check { display: block; color: var(--accent) }
+.copy-hash { color: var(--muted); position: relative }
+.copy-hash svg { position: absolute }
+.copy-hash .check { color: var(--accent) }
+.copy-hash:not(.copied) .check, .copied .copy { opacity: 0; transform: scale(.65) }
 .copy-hash:focus-visible { outline-offset: -2px }
 .copy-status:not(:empty) {
   position: fixed;
@@ -205,7 +219,8 @@
   .catalogue h1 { font-size: clamp(34px, 11vw, 52px) }
   .catalogue-head p { font-size: 14px; line-height: 1.45; margin-top: 8px; text-wrap: balance }
   .catalogue-head { margin-bottom: 20px }
-  .view-links { gap: 0; padding: 4px; border-radius: 20px; margin-bottom: 16px }
+  .view-links { --tab-gap: 0px; padding: 4px; border-radius: 20px; margin-bottom: 16px }
+  .view-links::before { border-radius: 16px }
   .view-links a { flex-direction: column; font-size: 13px; gap: 4px; height: 56px; border-radius: 16px }
   .view-title { margin: 24px 0 16px }
   .view-title p { font-size: 15px; text-wrap: pretty }
@@ -241,6 +256,16 @@
   .file-list li > svg { display: none }
 }
 .empty { margin-top: 18px; color: var(--muted) }
+@media (prefers-reduced-motion: no-preference) {
+  .view-links::before { transition: transform 200ms var(--ease) }
+  .device-search { transition: box-shadow 150ms }
+  .copy-hash svg, .picked { transition: opacity 120ms, transform 160ms var(--ease) }
+  .copy-status:not(:empty) { animation: copy-in 180ms var(--ease) }
+  .picker-options a, .copy-hash, .file-action { transition: background-color 160ms }
+}
+@keyframes copy-in {
+  from { opacity: 0; transform: translate(-50%, 4px) }
+}
 .release-notes pre {
   white-space: pre-wrap;
   font: inherit;

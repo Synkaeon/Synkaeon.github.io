@@ -52,9 +52,6 @@ main { overflow-x: clip }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px }
 button, summary, label { cursor: pointer }
 button, a, summary { -webkit-tap-highlight-color: transparent }
-a, button, summary, label span {
-  transition: background-color .18s, border-color .18s, color .18s, transform .25s var(--ease);
-}
 input[type="radio"], .skip:not(:focus) {
   position: absolute;
   width: 1px;
@@ -118,7 +115,11 @@ summary::-webkit-details-marker { display: none }
 .icon-button { width: 46px }
 .github { gap: 10px; padding: 0 18px; font-weight: 550; font-size: 15px }
 .github svg:last-child { margin-left: -4px; color: var(--muted) }
-.menu-toggle, .menu-toggle .close, [data-mode=dark] .moon, [data-mode=light] .sun { display: none }
+.menu-toggle { display: none }
+.mode-button, .menu-toggle { position: relative }
+.mode-button svg, .menu-toggle svg { position: absolute }
+.menu-toggle[aria-expanded=false] .close, .menu-toggle[aria-expanded=true] .hamburger,
+[data-mode=dark] .moon, [data-mode=light] .sun { opacity: 0; transform: rotate(-20deg) scale(.8) }
 
 .hero {
   position: relative;
@@ -208,7 +209,6 @@ h1 {
   top: 14%;
   right: -6%;
   z-index: -1;
-  transition: transform .45s var(--ease);
 }
 .feature h2 { font-size: clamp(24px,2.2vw,34px); line-height: 1.25; font-weight: 570; letter-spacing: -.045em }
 .feature p { margin-block: 8px 24px; color: var(--muted); max-width: 67%; line-height: 1.4 }
@@ -322,11 +322,10 @@ dialog .btn { margin-top: 28px }
   .primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--text)) }
   .footer-links a:hover, .developer-credit a:hover, .lab-copy a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px }
   .feature:hover { background-color: color-mix(in srgb, var(--art) 15%, var(--base)) }
-  .effects .feature:hover .feature-art { transform: rotate(-9deg) scale(1.05) }
-  .effects .btn:hover { transform: translateY(-2px) }
-  .effects .scene .phone { transition: transform .6s var(--ease) }
-  .effects .scene:hover .front { transform: translate(-2%,-1%) rotate(-12deg) }
-  .effects .scene:hover .back { transform: translate(2%,-1%) rotate(12deg) }
+  .effects .btn:hover { transform: translateY(-1px) }
+  .effects .scene .phone { transition: transform 320ms var(--ease) }
+  .effects .scene:hover .front { transform: rotate(-11deg) }
+  .effects .scene:hover .back { transform: rotate(11deg) }
 }
 @media (max-width: 1160px) {
   .shell { width: 90% }
@@ -356,8 +355,7 @@ dialog .btn { margin-top: 28px }
 @media (max-width: 840px) {
   .site-head { min-height: 76px; gap: 12px }
   .head-actions { gap: 8px }
-  .menu-toggle, .menu-toggle[aria-expanded=true] .close { display: flex }
-  .menu-toggle[aria-expanded=true] .hamburger { display: none }
+  .menu-toggle { display: flex }
   .github, .icon-button { width: 44px; height: 44px }
   nav { display: none }
   html:has(nav.expanded) { overflow: hidden }
@@ -480,19 +478,15 @@ dialog .btn { margin-top: 28px }
 }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth }
-  :is(.icon-button, .github, .segments label span):active {
-    scale: .97;
-    transition-duration: 80ms;
+  nav a, summary, .feature, .device-list button, .device-icon { transition: background-color 160ms }
+  .btn, .icon-button, .github {
+    transition: background-color 160ms, border-color 160ms, transform 160ms var(--ease), scale 120ms var(--ease);
   }
-  :is(.icon-button, .github, .segments label span) {
-    transition-property: background-color, border-color, color, transform, scale, border-radius;
-    transition-duration: 180ms, 180ms, 180ms, 220ms, 160ms, 180ms;
-    transition-timing-function: var(--ease);
-  }
-  .device-icon { transition: color 140ms, background-color 140ms }
-  h1 em, .lock-content, .lock-time span:last-child { transition: color 240ms }
-  .tile { transition: background-color 200ms, border-radius 240ms var(--ease) }
-  .mode-button svg, .menu-toggle svg { animation: icon-in 220ms var(--ease) }
+  .btn:active { scale: .98 }
+  .icon-button:active, .github:active { scale: .96 }
+  h1 em { transition: color 200ms }
+  .community summary svg { transition: transform 180ms var(--ease) }
+  .mode-button svg, .menu-toggle svg { transition: opacity 140ms, transform 180ms var(--ease) }
   nav.expanded, .community[open] .community-list { animation: menu-in 180ms var(--ease); transform-origin: top }
   /* Retain the top layer until the panel and backdrop finish fading out. */
   dialog, dialog::backdrop {
@@ -507,16 +501,12 @@ dialog .btn { margin-top: 28px }
     dialog[open] { transform: translateY(12px) }
   }
 }
-@keyframes icon-in {
-  from { opacity: 0; transform: rotate(-25deg) scale(.75) }
-}
 @keyframes menu-in {
   from { opacity: 0; transform: translateY(-5px) scale(.98) }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-  .effects :is(.developer-credit a, .back-top, .lab-copy a, .device-list button, .github) > svg:last-child,
+  .effects :is(.back-top, .device-list button) > svg:last-child,
   .effects .feature-link { transition: transform 200ms var(--ease) }
-  .effects :is(.developer-credit a, .lab-copy a, .github):hover > svg:last-child,
   .effects .source:hover .feature-link { transform: translate(2px,-2px) }
   .effects .back-top:hover svg { transform: translateY(-3px) }
   .effects :is(.lab, .android):hover .feature-link { transform: translateY(3px) }
