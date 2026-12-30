@@ -217,7 +217,7 @@ h1 {
 .content-section { margin-block: clamp(88px,9vw,144px); scroll-margin-top: 56px }
 .content-section h2 { font-size: clamp(52px, 5vw, 76px); font-weight: 560; line-height: 1.08; letter-spacing: -.05em }
 .content-section p, dialog p { font-size: 18px; line-height: 1.55; color: var(--muted); margin-top: 16px }
-#synk-lab { display: grid; grid-template-columns: 1fr 1.16fr; gap: 5%; align-items: center }
+#aeon-lab { display: grid; grid-template-columns: 1fr 1.16fr; gap: 5%; align-items: center }
 .lab-copy { max-width: 440px }
 .lab-controls { margin-block: 32px }
 .lab-label { font-size: 16px; margin-bottom: 8px; font-weight: 520 }
@@ -399,7 +399,7 @@ dialog .btn { margin-top: 28px }
   .feature { min-height: 168px }
   .feature-art { width: 156px; right: 1%; top: 4% }
   .feature p { max-width: 60%; margin-block: 6px 16px }
-  #synk-lab { grid-template-columns: 1fr; gap: 24px }
+  #aeon-lab { grid-template-columns: 1fr; gap: 24px }
   .lab-copy { display: contents }
   .lab-controls { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; margin: 0 }
   .lab-label { margin-top: 0 }
@@ -428,7 +428,7 @@ dialog .btn { margin-top: 28px }
   .content-section { margin-block: 64px; scroll-margin-top: 20px }
   .content-section p, dialog p { font-size: 16px }
   .lab-controls { display: block }
-  #synk-lab { gap: 16px }
+  #aeon-lab { gap: 16px }
   .segments { margin-top: 16px }
   .lab-heading p { margin-top: 8px }
   .lab-preview { border-radius: 28px }

@@ -89,8 +89,8 @@ try {
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.community[open]').count(), 0);
   await page.click('.hero-actions .secondary');
-  await waitForSection(page, '#synk-lab');
-  await page.waitForSelector('#synk-lab .phones');
+  await waitForSection(page, '#aeon-lab');
+  await page.waitForSelector('#aeon-lab .phones');
   await page.click('[name=clock][value=compact] + span');
   await page.click('[name=tiles][value=round] + span');
   await page.waitForSelector('html[data-clock=compact][data-tiles=round]');
@@ -183,9 +183,9 @@ try {
   await phone.tap('.community summary');
   await phone.locator('.community-list').waitFor();
   assert.ok(await visible(phone.locator('.menu-toggle')));
-  await phone.tap('nav a[href="#synk-lab"]');
+  await phone.tap('nav a[href="#aeon-lab"]');
   await phone.locator('nav').waitFor({state: 'hidden'});
-  await waitForSection(phone, '#synk-lab');
+  await waitForSection(phone, '#aeon-lab');
   await phone.tap('[name=clock][value=thin] + span');
   await phone.waitForSelector('html[data-clock=thin]');
   await phone.emulateMedia({ reducedMotion: 'reduce' });
