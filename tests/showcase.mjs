@@ -184,6 +184,14 @@ try {
   await page.focus('.menu-toggle');
   await page.keyboard.press('Enter');
   assert.equal(await page.locator('nav a:focus').count(), 1);
+  await page.click('.community summary');
+  await page.setViewportSize({width: 1024, height: 800});
+  await page.waitForSelector('.menu-toggle[aria-expanded=false]', {state: 'attached'});
+  assert.equal(await page.locator('.community[open]').count(), 0);
+  await page.setViewportSize({width: 320, height: 800});
+  assert.equal(await page.locator('nav').isVisible(), false);
+  assert.notEqual(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY), 'hidden');
+  await page.click('.menu-toggle');
   await page.click('nav a[href="#devices"]');
   assert.equal(await page.locator('nav').isVisible(), false);
   await waitForSection(page, '#devices');

@@ -39,6 +39,8 @@ function setMenu(open: boolean) {
   nav.classList.toggle('expanded', open);
   if (!open) community.open = false;
 }
+// A menu opened before a rotation should not lock scrolling when we rotate back.
+matchMedia('(max-width: 840px)').addEventListener('change', () => setMenu(false));
 menu.addEventListener('click', event => {
   const opening = !nav.classList.contains('expanded');
   setMenu(opening);
