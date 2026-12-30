@@ -1,0 +1,187 @@
+---
+import { ArrowLeft, ArrowRight, X } from 'lucide-react';
+import lock from '../assets/screenshots/lock.webp';
+import home from '../assets/screenshots/home.webp';
+import quick from '../assets/screenshots/quick-settings.webp';
+import settings from '../assets/screenshots/settings.webp';
+import style from '../assets/screenshots/style.webp';
+import notifications from '../assets/screenshots/notifications.webp';
+
+const screens = [
+  { image: lock, label: 'Lock screen', alt: 'Stacked clock and fingerprint shortcut on a violet wallpaper' },
+  { image: home, label: 'Home screen', alt: 'Scalloped analog clock widget and matching purple app icons' },
+  { image: quick, label: 'Quick Settings', alt: 'Two columns of controls above a compact media player' },
+  { image: settings, label: 'Settings', alt: 'Light settings page with grouped controls and pastel icons' },
+  { image: style, label: 'Wallpaper & style', alt: 'Lock and home screen previews with system color choices' },
+  { image: notifications, label: 'Notifications', alt: 'Message, calendar and weather cards below the quick controls' },
+];
+---
+<section id="screenshots" class="shell content-section" aria-labelledby="screens-title">
+  <div class="gallery-head">
+    <h2 id="screens-title">Screenshots</h2>
+    <p>Select a sample screen to enlarge it.</p>
+    <div class="gallery-controls">
+      <button type="button" class="icon-button" aria-label="Previous screenshots" disabled><ArrowLeft /></button>
+      <button type="button" class="icon-button" aria-label="Next screenshots"><ArrowRight /></button>
+    </div>
+  </div>
+  <div class="screens">
+    {screens.map(({image, label, alt}) => (
+      <a href={image.src} aria-haspopup="dialog" aria-label={'Enlarge '+label}>
+        <img src={image.src} width={image.width} height={image.height} loading="lazy" decoding="async" alt={alt} />
+        <span>{label}</span>
+      </a>
+    ))}
+  </div>
+</section>
+<dialog id="screen-viewer" aria-label="Sample screenshot">
+  <div class="viewer-bar">
+    <span aria-live="polite"></span>
+    <button class="icon-button" type="button" aria-label="Close screenshot"><X /></button>
+  </div>
+  <div class="viewer-image"></div>
+  <div class="viewer-nav">
+    <button class="icon-button" type="button" aria-label="Previous screenshot"><ArrowLeft /></button>
+    <span></span>
+    <button class="icon-button" type="button" aria-label="Next screenshot"><ArrowRight /></button>
+  </div>
+</dialog>
+
+<script>
+  const strip = document.querySelector<HTMLElement>('.screens')!;
+  const shots = [...strip.querySelectorAll('a')];
+  const [back, forward] = document.querySelectorAll<HTMLButtonElement>('.gallery-controls button');
+  function syncArrows() {
+    back.disabled = strip.scrollLeft < 1;
+    forward.disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1;
+  }
+  function scrollByShot(direction: number) {
+    strip.scrollBy({left: direction * (shots[1].offsetLeft - shots[0].offsetLeft)});
+  }
+  back.onclick = () => scrollByShot(-1);
+  forward.onclick = () => scrollByShot(1);
+  strip.addEventListener('scroll', syncArrows);
+  new ResizeObserver(syncArrows).observe(strip);
+
+  const viewer = document.querySelector<HTMLDialogElement>('#screen-viewer')!;
+  const [close, previous, next] = viewer.querySelectorAll('button');
+  const frame = viewer.querySelector<HTMLElement>('.viewer-image')!;
+  let current = 0;
+  function show(index: number) {
+    current = (index + shots.length) % shots.length;
+    const shot = shots[current];
+    const image = shot.querySelector('img')!.cloneNode() as HTMLImageElement;
+    image.loading = 'eager';
+    frame.replaceChildren(image);
+    viewer.querySelector('.viewer-bar span')!.textContent = shot.textContent!.trim();
+    viewer.querySelector('.viewer-nav span')!.textContent = (current + 1) + ' / ' + shots.length;
+  }
+  shots.forEach((shot, index) => shot.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    show(index);
+    viewer.showModal();
+  }));
+  close.onclick = () => viewer.close();
+  previous.onclick = () => show(current - 1);
+  next.onclick = () => show(current + 1);
+  viewer.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft') show(current - 1);
+    if (event.key === 'ArrowRight') show(current + 1);
+  });
+  let start: Touch | undefined;
+  frame.addEventListener('touchstart', e => {
+    start = e.touches.length === 1 ? e.touches[0] : undefined;
+  }, {passive: true});
+  frame.addEventListener('touchend', e => {
+    if (!start) return;
+    const end = e.changedTouches[0];
+    const dx = end.clientX - start.clientX;
+    if (Math.abs(dx) > Math.max(50, Math.abs(end.clientY - start.clientY))) show(current + (dx < 0 ? 1 : -1));
+    start = undefined;
+  });
+</script>
+
+<style>
+  .gallery-head { display: grid; grid-template-columns: 1fr auto; align-items: end; margin-bottom: 32px }
+  .gallery-head p { grid-column: 1; margin-top: 12px }
+  .gallery-controls, .viewer-bar, .viewer-nav { display: flex; align-items: center; gap: 8px }
+  .gallery-controls { grid-column: 2; grid-row: 1 / 3 }
+  .gallery-controls button:disabled { opacity: .4; cursor: default }
+  .screens {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 72px) / 4);
+    gap: 24px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .screens a { scroll-snap-align: start; text-align: center; font-size: 17px; font-weight: 520 }
+  .screens img {
+    width: 100%;
+    border-radius: 9% / 4.2%;
+    background: var(--surface);
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+    margin-bottom: 16px;
+  }
+  .screens a:focus-visible { outline: none }
+  .screens a:focus-visible img { outline: 4px solid var(--accent); outline-offset: -4px }
+  #screen-viewer {
+    padding: 8px 12px;
+    width: fit-content;
+    max-width: calc(100% - 24px);
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+    border-radius: 28px;
+  }
+  #screen-viewer::backdrop { background: #090613db }
+  .viewer-bar { justify-content: space-between; padding: 0 0 8px 8px; font-weight: 560 }
+  .viewer-image { touch-action: pan-y pinch-zoom }
+  .viewer-image img {
+    width: min(410px, calc(100vw - 48px), (100dvh - 156px) * 390 / 844);
+    height: auto;
+    margin-inline: auto;
+    border-radius: 20px;
+  }
+  .viewer-nav { justify-content: center; gap: 24px; margin-top: 8px }
+  .viewer-nav span { font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums }
+  #screen-viewer .icon-button { background: var(--surface-up) }
+  @media (max-width: 1080px) {
+    .screens { grid-auto-columns: calc((100% - 32px) / 3); gap: 16px }
+  }
+  @media (max-width: 800px) {
+    .screens { grid-auto-columns: calc((100% - 16px) / 2) }
+    #screens-title { font-size: clamp(32px, 7.8vw, 52px) }
+  }
+  @media (max-width: 620px) {
+    .gallery-head { align-items: center; margin-bottom: 24px }
+    .gallery-head p { grid-column: 1 / -1; margin-top: 8px }
+    .gallery-controls { grid-row: 1 }
+    .screens { grid-auto-columns: min(74%, 280px) }
+    .screens a { font-size: 16px }
+    .screens img { margin-bottom: 12px }
+  }
+  @media (max-width: 355px) {
+    #screens-title { font-size: 28px }
+  }
+  @media (max-height: 500px) and (orientation: landscape) {
+    #screen-viewer[open] { display: grid; grid-template-columns: auto 1fr; column-gap: 16px }
+    .viewer-image { grid-row: 1 / 3 }
+    .viewer-image img { width: calc((100dvh - 48px) * 390 / 844) }
+    .viewer-bar { align-self: start; width: 224px }
+    .viewer-nav { align-self: end }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .screens { scroll-behavior: smooth }
+    .screens img { transition: scale 180ms var(--ease) }
+    .screens a:active img { scale: .985 }
+    .gallery-controls button { transition: opacity 160ms, scale 120ms var(--ease) }
+  }
+  @media (hover: hover) {
+    .screens a:hover { color: var(--accent) }
+    .screens a:hover img { outline-color: var(--accent) }
+  }
+</style>

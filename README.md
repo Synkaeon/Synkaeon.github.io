@@ -26,10 +26,10 @@ The tests use the local Chrome installation through Playwright. Set `CHROME_CHAN
 - [Project profile](https://github.com/Synkaeon) and [device trees](https://github.com/Synkaeon-Devices) inform the showcase. Released devices, builds and changelogs are fetched from the [OTA repository](https://github.com/Synkaeon/OTA) through jsDelivr at build time ([ota.ts](src/ota.ts)); devices still in bring-up are listed in [data.ts](src/data.ts). The deploy workflow rebuilds every six hours, so new OTA releases reach the site without a manual push.
 - Open `/downloads/` to browse the catalogue. Share a selection using a fragment such as `/downloads/#marble/recovery`. The `/recovery/` shortcut opens the POCO F5 recovery view.
 - Download buttons link to the official build files, and the checksums shown are the ones published in the OTA repository. Verify a download against them before flashing.
-- [Aeon Lab](https://github.com/Synkaeon/packages_apps_AeonLab) inspired the clock and Quick Settings controls. The mockups illustrate possible styles. They are not screenshots of a shipped build.
-- Both light and dark modes use the violet accent. The site follows the system theme unless a visitor selects another mode. Clock and tile styles reset on a new visit.
+- The [screenshot gallery](src/components/Screenshots.astro) uses six sample screens made for the site. To publish real captures, replace the WebP files in [src/assets/screenshots](src/assets/screenshots/) and update the captions, alternative text and sample notice in the component.
+- Both light and dark modes use the violet accent. The site follows the system theme unless a visitor selects another mode.
 - The device checks in [site.ts](src/site.ts) affect optional transitions only. A fine pointer, hover support, no reduced-motion preference, no reported data saving, at least four reported threads and at least 4 GB of memory when reported enable enhanced effects. Hardware signals are hints, not a benchmark. The page does not transmit them.
-- Browser-native dialogs, disclosure menus and radio groups handle common interactions. The [phone previews](src/components/Phone.tsx) and illustrations are project-specific. There are no animation loops or external fonts.
+- Browser-native dialogs, disclosure menus and scroll snapping handle common interactions. The [phone previews](src/components/Phone.tsx) and illustrations are project-specific. There are no animation loops or external fonts.
 
 ## Browser checks
 

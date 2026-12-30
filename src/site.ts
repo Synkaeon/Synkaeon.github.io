@@ -31,39 +31,6 @@ toggle.addEventListener('click', () => {
   syncMode();
 });
 
-document.querySelectorAll<HTMLElement>('.lab-phones').forEach(lab => {
-  // Reuse the hero markup in the lab only when the visitor approaches it.
-  function renderLab() {
-    if (!lab.firstChild) lab.append(get('.scene .phones').cloneNode(true));
-  }
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      if (!entries.some(e => e.isIntersecting)) return;
-      renderLab();
-      observer.disconnect();
-    }, { rootMargin: '240px' });
-    observer.observe(lab);
-  } else renderLab();
-
-  const allowMotion = matchMedia('(prefers-reduced-motion: no-preference)');
-  allowMotion.addEventListener('change', () => {
-    if (!allowMotion.matches) lab.getAnimations({ subtree: true }).forEach(effect => effect.cancel());
-  });
-  document.querySelectorAll<HTMLInputElement>('.segments input').forEach(input => {
-    const apply = () => { root.dataset[input.name] = input.value; };
-    if (input.checked) apply();
-    input.addEventListener('change', () => {
-      apply();
-      if (!allowMotion.matches) return;
-      const preview = lab.querySelector(input.name === 'clock' ? '.lock-content' : '.tiles');
-      preview?.animate([
-        { translate: '0 4px' },
-        { translate: '0 0' }
-      ], { duration: 180, easing: 'ease-out' });
-    });
-  });
-});
-
 const nav = get('nav');
 const menu = get('.menu-toggle');
 const community = get<HTMLDetailsElement>('.community');

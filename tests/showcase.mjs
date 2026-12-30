@@ -89,11 +89,34 @@ try {
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.community[open]').count(), 0);
   await page.click('.hero-actions .secondary');
-  await waitForSection(page, '#aeon-lab');
-  await page.waitForSelector('#aeon-lab .phones');
-  await page.click('[name=clock][value=compact] + span');
-  await page.click('[name=tiles][value=round] + span');
-  await page.waitForSelector('html[data-clock=compact][data-tiles=round]');
+  await waitForSection(page, '#screenshots');
+  const shots = page.locator('.screens a');
+  assert.equal(await shots.count(), 6);
+  await page.click('.gallery-controls button:last-child');
+  await page.waitForFunction(() => {
+    const strip = document.querySelector('.screens');
+    return strip.scrollLeft >= strip.children[1].offsetLeft - strip.children[0].offsetLeft - 1;
+  });
+  await page.click('.gallery-controls button:first-child');
+  await page.waitForSelector('.gallery-controls button:first-child:disabled');
+  await audit(page, 'light');
+  await shots.first().focus();
+  await page.keyboard.press('Enter');
+  const viewer = page.locator('#screen-viewer');
+  await viewer.waitFor();
+  await audit(page, 'screenshot viewer');
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await viewer.locator('.viewer-bar span').textContent(), 'Notifications');
+  for (let i = 0; i < await shots.count(); i++) {
+    await page.keyboard.press('ArrowRight');
+    const image = viewer.locator('img');
+    await image.evaluate(img => img.decode());
+    assert.equal(await image.getAttribute('src'), await shots.nth(i).getAttribute('href'));
+    assert.ok(await image.getAttribute('alt'));
+  }
+  await page.keyboard.press('Escape');
+  await viewer.waitFor({state:'hidden'});
+  assert.ok(await shots.first().evaluate(el => el === document.activeElement));
   await audit(page, 'light');
   for (let visit = 0; visit < 2; visit++) {
     await page.click('.feature.android');
@@ -137,9 +160,11 @@ try {
     await page.setViewportSize({ width, height: 800 });
     const ok = await page.evaluate(() => {
       const actions = [...document.querySelectorAll('.hero-actions a')];
+      const galleryHead = document.querySelector('.gallery-head');
       const headline = document.querySelector('#headline');
       const lines = Math.round(headline.offsetHeight / parseFloat(getComputedStyle(headline).lineHeight));
-      return document.body.scrollWidth <= innerWidth && actions.every(a => a.scrollWidth <= a.clientWidth + 1)
+      return document.body.scrollWidth <= innerWidth && galleryHead.scrollWidth <= galleryHead.clientWidth + 1
+        && actions.every(a => a.scrollWidth <= a.clientWidth + 1)
         && actions[0].offsetTop === actions[1].offsetTop && lines === 2;
     });
     if (!ok) issues.push(['Overflow, wrapped buttons or unexpected headline wrapping',width]);
@@ -195,13 +220,19 @@ try {
   await phone.tap('.community summary');
   await phone.locator('.community-list').waitFor();
   assert.ok(await visible(phone.locator('.menu-toggle')));
-  await phone.tap('nav a[href="#aeon-lab"]');
+  await phone.tap('nav a[href="#screenshots"]');
   await phone.locator('nav').waitFor({state: 'hidden'});
-  await waitForSection(phone, '#aeon-lab');
-  await phone.tap('[name=clock][value=thin] + span');
-  await phone.waitForSelector('html[data-clock=thin]');
+  await waitForSection(phone, '#screenshots');
   await phone.emulateMedia({ reducedMotion: 'reduce' });
-  await phone.tap('[name=tiles][value=compact] + span');
+  await phone.locator('.screens a').first().tap();
+  await phone.tap('.viewer-nav button:last-child');
+  assert.equal(await phone.locator('.viewer-bar span').textContent(), 'Home screen');
+  assert.ok(await visible(phone.locator('#screen-viewer img')));
+  await phone.setViewportSize({width: 768, height: 375});
+  assert.ok(await visible(phone.locator('#screen-viewer img')));
+  assert.ok(await phone.locator('#screen-viewer').evaluate(el => el.scrollHeight <= el.clientHeight));
+  await phone.tap('.viewer-bar button');
+  await phone.setViewportSize({width: 390, height: 844});
   assert.equal(await phone.evaluate(() => document.getAnimations().length), 0);
   await phone.tap('[data-dialog=raphael]');
   assert.ok(await visible(phone.locator('#raphael .device-source')));

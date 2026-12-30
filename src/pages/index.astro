@@ -1,33 +1,33 @@
 ---
 import { getImage } from 'astro:assets';
-import { ArrowDown, ArrowRight, ArrowUpRight, FlaskConical, Smartphone, X } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, Images, Smartphone, X } from 'lucide-react';
 import { devices, github } from '../data';
 import { catalogue } from '../ota';
 import Site from '../components/Site.astro';
 import { Phones } from '../components/Phone';
 import Orbit from '../components/Orbit.astro';
 import FeatureArt from '../components/FeatureArt.astro';
-import Lab from '../components/Lab.astro';
+import Screenshots from '../components/Screenshots.astro';
 import art from '../assets/fold.png';
 
 const wallpaper = await getImage({src: art, width: 624, widths: [360, 624], format: 'webp', quality: 86});
 const inDevelopment = devices.filter(device => !catalogue.some(release => release.code === device.code));
 const features = [
-  { title: 'Aeon Lab', kind: 'lab', description: 'Make Android your own.', url: '#aeon-lab' },
+  { title: 'Screenshots', kind: 'gallery', description: 'Explore the interface.', url: '#screenshots' },
   { title: 'Android 17', kind: 'android', description: 'Built on Android 17 QPR2.', url: '#development' },
   { title: 'Open source', kind: 'source', description: 'Explore the code on GitHub.', url: github },
 ];
 ---
 <Site title="Synkaeon: Custom Android ROM"
-  description="Explore Synkaeon, a custom Android ROM. Try clock styles and Quick Settings in Aeon Lab and browse official builds for supported devices.">
+  description="Explore Synkaeon, a custom Android ROM. Preview the interface and browse official builds for supported devices.">
     <main id="content">
       <section class="shell hero" aria-labelledby="headline">
         <div class="intro">
           <h1 id="headline">Make it <em>yours.</em></h1>
-          <p>Synkaeon is a custom Android ROM. Try out different lock screen clocks and Quick Settings layouts right here in your browser.</p>
+          <p>Synkaeon is a custom Android ROM. Preview the lock screen, Quick Settings and more, then find a build for your device.</p>
           <div class="hero-actions flex items-center flex-wrap gap-4">
             <a href="#devices" class="btn primary"><Smartphone size={21} />Browse devices</a>
-            <a href="#aeon-lab" class="btn secondary"><FlaskConical size={21} />Explore Aeon Lab</a>
+            <a href="#screenshots" class="btn secondary"><Images size={21} />View screenshots</a>
           </div>
         </div>
         <div class="showcase">
@@ -51,7 +51,7 @@ const features = [
         ))}
       </section>
 
-      <Lab />
+      <Screenshots />
 
       <section id="development" class="shell content-section development" aria-labelledby="android-title">
         <div>

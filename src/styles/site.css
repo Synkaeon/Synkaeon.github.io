@@ -52,7 +52,7 @@ main { overflow-x: clip }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px }
 button, summary, label { cursor: pointer }
 button, a, summary { -webkit-tap-highlight-color: transparent }
-input[type="radio"], .skip:not(:focus) {
+.skip:not(:focus) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -184,7 +184,6 @@ h1 {
 }
 .orbit { color: var(--key); width: 131%; max-width: none; position: absolute; top: -3%; left: -15.5%; opacity: .88 }
 [data-mode=light] .orbit { color: var(--deep) }
-.segments input:focus-visible + span { outline: 2px solid var(--text); outline-offset: 3px }
 
 .features { position: relative }
 .feature {
@@ -199,7 +198,7 @@ h1 {
   background: color-mix(in srgb, var(--art) 8%, var(--base));
   min-height: 212px;
 }
-.lab { --art: var(--key); --mid: var(--deep); --shade: color-mix(in srgb, var(--key) 22%, transparent); --dark: var(--ink) }
+.gallery { --art: var(--key); --mid: var(--deep); --shade: color-mix(in srgb, var(--key) 22%, transparent); --dark: var(--ink) }
 .android { --art: #9ce7c1; --mid: #3c967e; --shade: #54bd8e2e; --dark: #133832 }
 .source { --art: #9bc9ff; --mid: #4d82c8; --shade: #5086d345; --dark: #112f56 }
 [data-mode=light] .feature { background: color-mix(in srgb, var(--art) 26%, var(--base)) }
@@ -217,26 +216,6 @@ h1 {
 .content-section { margin-block: clamp(88px,9vw,144px); scroll-margin-top: 56px }
 .content-section h2 { font-size: clamp(52px, 5vw, 76px); font-weight: 560; line-height: 1.08; letter-spacing: -.05em }
 .content-section p, dialog p { font-size: 18px; line-height: 1.55; color: var(--muted); margin-top: 16px }
-#aeon-lab { display: grid; grid-template-columns: 1fr 1.16fr; gap: 5%; align-items: center }
-.lab-copy { max-width: 440px }
-.lab-controls { margin-block: 32px }
-.lab-label { font-size: 16px; margin-bottom: 8px; font-weight: 520 }
-.segments { display: flex; gap: 4px; width: 100%; max-width: 376px; margin-top: 24px }
-.segments label { flex: 1; position: relative }
-.segments span { display: block; text-align: center; padding: 12px; background: var(--surface); border-radius: 6px; font-weight: 500 }
-.segments label:first-of-type span { border-radius: 24px 6px 6px 24px }
-.segments label:last-child span { border-radius: 6px 24px 24px 6px }
-.segments input:checked + span { color: var(--on-accent); background: var(--accent); border-radius: 24px }
-.lab-copy a { display: inline-flex; gap: 8px; align-items: center; font-weight: 550; color: var(--accent) }
-.lab-preview {
-  background: radial-gradient(var(--glow), transparent 70%), var(--surface);
-  border-radius: 40px;
-  padding: 4%;
-}
-.lab-phones { position: relative; width: 100%; aspect-ratio: 1 }
-.lab-phones .phone { transform: none; width: 43%; top: 5.5% }
-.lab-phones .front { left: 5% }
-.lab-phones .back { left: 52% }
 .development {
   display: flex;
   align-items: center;
@@ -317,10 +296,10 @@ dialog .btn { margin-top: 28px }
 
 @media (hover:hover) {
   nav a:hover, summary:hover, .secondary:hover { background-color: var(--hover); color: var(--text) }
-  .github:hover, .icon-button:hover, .device-list button:hover, .segments label:hover input:not(:checked) + span { background-color: var(--surface-up) }
+  .github:hover, .icon-button:hover, .device-list button:hover { background-color: var(--surface-up) }
   .secondary:hover { border-color: var(--accent) }
   .primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--text)) }
-  .footer-links a:hover, .developer-credit a:hover, .lab-copy a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px }
+  .footer-links a:hover, .developer-credit a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px }
   .feature:hover { background-color: color-mix(in srgb, var(--art) 15%, var(--base)) }
   .effects .btn:hover { transform: translateY(-1px) }
   .effects .scene .phone { transition: transform 320ms var(--ease) }
@@ -397,12 +376,6 @@ dialog .btn { margin-top: 28px }
   .feature { min-height: 168px }
   .feature-art { width: 156px; right: 1%; top: 4% }
   .feature p { max-width: 60%; margin-block: 6px 16px }
-  #aeon-lab { grid-template-columns: 1fr; gap: 24px }
-  .lab-copy { display: contents }
-  .lab-controls { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; margin: 0 }
-  .lab-label { margin-top: 0 }
-  .segments { margin-top: 20px }
-  .lab-preview { grid-row: 2; max-width: min(420px, 45svh); width: 100%; margin: auto }
   .development { flex-direction: column; align-items: start; gap: 24px }
   .device-list button { grid-template-columns: auto 1fr auto auto }
   .codename { display: none }
@@ -425,11 +398,6 @@ dialog .btn { margin-top: 28px }
   .feature-link { width: 36px; height: 36px }
   .content-section { margin-block: 64px; scroll-margin-top: 20px }
   .content-section p, dialog p { font-size: 16px }
-  .lab-controls { display: block }
-  #aeon-lab { gap: 16px }
-  .segments { margin-top: 16px }
-  .lab-heading p { margin-top: 8px }
-  .lab-preview { border-radius: 28px }
   .device-list { margin-top: 24px; border-radius: 24px }
   .device-list button { gap: 12px; padding: 16px; grid-template-columns: auto 1fr auto }
   .status { display: none }
@@ -458,7 +426,6 @@ dialog .btn { margin-top: 28px }
 }
 @media (max-width: 340px) {
   .hero-actions .btn svg { display: none }
-  .segments span { padding-inline: 8px }
   .developer-credit { font-size: 13px }
   .footer-links { font-size: 13px }
 }
@@ -474,7 +441,6 @@ dialog .btn { margin-top: 28px }
   .hero-actions .btn { flex: none; font-size: 14px; height: 44px; padding-inline: clamp(8px, 1.7vw, 16px) }
   .hero-actions svg { display: none }
   .showcase { width: 100%; max-width: clamp(236px, 68svh, 356px); margin-inline: auto }
-  .lab-preview { max-width: min(380px, 87svh) }
 }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth }
@@ -509,7 +475,7 @@ dialog .btn { margin-top: 28px }
   .effects .feature-link { transition: transform 200ms var(--ease) }
   .effects .source:hover .feature-link { transform: translate(2px,-2px) }
   .effects .back-top:hover svg { transform: translateY(-3px) }
-  .effects :is(.lab, .android):hover .feature-link { transform: translateY(3px) }
+  .effects :is(.gallery, .android):hover .feature-link { transform: translateY(3px) }
   .effects .device-list button:hover > svg:last-child { transform: translateX(3px) }
 }
 @media (prefers-reduced-motion: reduce) {

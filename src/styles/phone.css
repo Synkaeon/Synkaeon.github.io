@@ -209,15 +209,3 @@
 .shade-footer { justify-content: flex-end; gap: 5cqw; margin: 8cqw 1.5cqw 0 }
 .shade-footer > svg:first-child { margin-right: auto }
 .shade-footer span { height: 10cqw; width: 10cqw }
-
-[data-clock=thin] .lock-time { font-weight: 300 }
-[data-clock=compact] .lock-time {
-  flex-direction: row;
-  font-size: 25cqw;
-  margin-top: 17cqw;
-}
-[data-clock=compact] .lock-time span:last-child::before { content: ':' }
-[data-tiles=compact] .tiles { grid-template-columns: repeat(3,1fr) }
-[data-tiles=compact] .tile { flex-direction: column; text-align: center; height: 31cqw; justify-content: center; border-radius: 7cqw }
-[data-tiles=compact] .tile small { display: none }
-[data-tiles=round] .tile { border-radius: 10cqw }

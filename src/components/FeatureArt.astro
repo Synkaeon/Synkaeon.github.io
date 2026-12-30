@@ -7,16 +7,15 @@ const flower = Array.from({ length: 200 }, (_, i) => {
 }).join(' ');
 ---
 <svg class="feature-art" viewBox="0 0 200 200" aria-hidden="true">
-  {kind === 'lab' && (
+  {kind === 'gallery' && (
     <g transform="translate(104,104) rotate(17)">
       <polygon points={flower} fill="var(--shade)" transform="scale(1.2) rotate(18)" />
       <polygon points={flower} fill="var(--mid)" transform="translate(0 10)" />
       <polygon points={flower} fill="var(--art)" />
-      <g fill="var(--dark)" stroke="var(--dark)" stroke-linecap="round" stroke-width="7">
-        <path d="M-34 -23H34M-34 0H34M-34 23H34" />
-        <g stroke="var(--art)" stroke-width="4">
-          <circle cx="-12" cy="-23" r="11"/><circle cx="13" cy="0" r="11"/><circle cx="-6" cy="23" r="11"/>
-        </g>
+      <g fill="var(--dark)">
+        <rect x="-40" y="-34" width="80" height="68" rx="13" />
+        <circle cx="-18" cy="-13" r="7" fill="var(--art)" />
+        <path d="M-32 22L-12 1 0 12 16-9 32 22Z" fill="var(--art)" />
       </g>
     </g>
   )}
