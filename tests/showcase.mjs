@@ -206,7 +206,7 @@ try {
   await phone.tap('[data-dialog=raphael]');
   assert.ok(await visible(phone.locator('#raphael .device-source')));
   await phone.tap('#raphael button');
-  const credit = phone.locator('.developer-credit').getByRole('link', { name: /\S/ });
+  const credit = phone.locator('.developer-credit').getByRole('link', { name: /\S/ }).first();
   assert.match(await credit.innerText(), /\S/);
   assert.equal(await credit.getAttribute('href'), 'https://delroy-pires.vercel.app/');
   await credit.scrollIntoViewIfNeeded();
