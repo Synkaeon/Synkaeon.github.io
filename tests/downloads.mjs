@@ -77,8 +77,10 @@ export async function checkDownloads(browser, url, audit) {
   await page.waitForFunction(() => {
     const tabs = document.querySelector('.view-links');
     const active = tabs.querySelector('[aria-current]');
-    const offset = new DOMMatrix(getComputedStyle(tabs, '::before').transform).m41;
-    return Math.abs(offset - (active.offsetLeft - tabs.firstElementChild.offsetLeft)) < 1;
+    const marker = getComputedStyle(tabs, '::before');
+    const offset = new DOMMatrix(marker.transform).m41;
+    return parseFloat(marker.height) === active.offsetHeight &&
+      Math.abs(offset - (active.offsetLeft - tabs.firstElementChild.offsetLeft)) < 1;
   });
   await page.click('[data-view=changelog]');
   await page.waitForSelector('.release-notes:visible');
@@ -145,6 +147,8 @@ export async function checkDownloads(browser, url, audit) {
   await phone.emulateMedia({ reducedMotion: 'reduce' });
   await phone.tap('[data-view=recovery]');
   await phone.waitForSelector('[data-device=mona] [data-panel=recovery]');
+  assert.ok(await phone.locator('.view-links').evaluate(el =>
+    parseFloat(getComputedStyle(el, '::before').height) === el.querySelector('[aria-current]').offsetHeight));
   assert.equal(await phone.evaluate(() => document.getAnimations().length), 0);
   assert.equal(await phone.locator('.current-model').textContent(), 'Moto G Stylus (2025)');
   await phone.tap('header .brand');

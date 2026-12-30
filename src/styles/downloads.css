@@ -85,8 +85,9 @@
 .view-links::before {
   content: "";
   grid-area: 1 / 1;
+  align-self: stretch;
   border-radius: 28px;
-  background: var(--soft);
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
   pointer-events: none;
   transform: translateX(calc(var(--tab-index, 0) * (100% + var(--tab-gap))));
 }
