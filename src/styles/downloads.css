@@ -65,8 +65,8 @@
 [data-code=venus] .mini-phone::after { left: 10% }
 .no-match { margin: 16px 12px }
 .mobile-picker, .device-picker .model-alias { display: none }
+#device-sheet[open] { display: flex }
 #device-sheet {
-  display: flex;
   flex-direction: column;
   max-height: 85dvh;
   /* Long catalogues scroll inside the list, never the sheet itself. */

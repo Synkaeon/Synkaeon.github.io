@@ -24,6 +24,20 @@ export async function checkDownloads(browser, url, audit) {
   await page.goto(url);
   await page.click('nav a[href="/downloads/"]');
   await page.waitForSelector('.picker-options [data-code=marble]');
+  await page.waitForSelector('.rom-action:visible');
+  for (const hash of ['raphael', 'venus/recovery', 'unknown', '/latest']) {
+    await page.goto(new URL('downloads/#'+hash, url).href);
+    await page.waitForSelector('.unavailable');
+    assert.equal(await page.locator('.rom-action:visible, .view-links:visible, [data-code][aria-current]').count(), 0);
+  }
+  await page.click('[data-code=S666LN]');
+  await page.waitForSelector('[data-device=S666LN] .rom-action');
+  assert.equal(await page.locator('.current-model').textContent(), 'itel RS4');
+  await page.goBack();
+  await page.waitForSelector('.unavailable');
+  assert.equal(await page.locator('.rom-action:visible').count(), 0);
+  await page.goForward();
+  await page.waitForSelector('[data-device=S666LN] .rom-action');
   await page.click('.picker-options [data-code=marble]');
   await page.waitForSelector('[data-device=marble] [data-panel=latest]');
   assert.equal(await page.locator('.swatches').count(),0);
@@ -102,7 +116,7 @@ export async function checkDownloads(browser, url, audit) {
   await phone.tap('#device-sheet [data-code=marble]');
   await phone.waitForSelector('[data-device=marble] [data-panel=recovery]');
   await phone.locator('#device-sheet').waitFor({state:'hidden'});
-  assert.equal(await phone.locator('.current-model').textContent(), 'Poco F5');
+  assert.equal(await phone.locator('.current-model').textContent(), 'POCO F5');
   await phone.tap('.mobile-picker');
   // The catalogue is live OTA data: compare against the picker's own size.
   assert.equal(
@@ -110,7 +124,15 @@ export async function checkDownloads(browser, url, audit) {
     await phone.locator('#device-sheet [data-code]').count(),
   );
   await phone.tap('#device-sheet [data-code=myron]');
-  await phone.waitForSelector('[data-device=myron] [data-panel=latest]');
+  await phone.waitForSelector('[data-device=myron] [data-panel=recovery]');
+  await phone.goto(new URL('downloads/#unreleased',url).href);
+  await phone.reload();
+  await phone.waitForSelector('.unavailable');
+  assert.equal(await phone.locator('.rom-action:visible').count(), 0);
+  await phone.tap('.mobile-picker');
+  await phone.tap('#device-sheet [data-code=mona]');
+  await phone.waitForSelector('[data-device=mona] .rom-action');
+  assert.equal(await phone.locator('.current-model').textContent(), 'Moto G Stylus (2025)');
   await phone.tap('header .brand');
   await phone.waitForSelector('#headline');
   await phone.close();

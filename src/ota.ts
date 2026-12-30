@@ -113,21 +113,42 @@ const fullDate = (seconds: number) =>
     day: 'numeric', month: 'short', year: 'numeric',
   });
 
+function firstResponse(data: unknown): Record<string, unknown> | undefined {
+  if (!data || typeof data !== 'object' || !('response' in data) || !Array.isArray(data.response)) return;
+  const row = data.response[0];
+  if (row && typeof row === 'object' && !Array.isArray(row)) return row;
+}
+
+// Normalize display labels only. OTA filenames and codenames are case-sensitive.
+function modelName(label: string, oem: string) {
+  const name = label.replace(/\s+/g, ' ');
+  if (oem === 'itel' && !/^itel\b/i.test(name)) return 'itel ' + name;
+  if (oem === 'motorola' && /^moto g/i.test(name)) {
+    return name.replace(/^moto g/i, 'Moto G')
+      .replace(/\bstylus\b/i, 'Stylus').replace(/\bpower\b/i, 'Power')
+      .replace(/ - (\d{4})$/, ' ($1)');
+  }
+  return name.replace(/^poco\b/i, 'POCO').replace(/^redmi\b/i, 'Redmi');
+}
+
 async function loadDevice(code: string): Promise<Device | null> {
   const [info, builds, changelog] = await Promise.all([
     source.device(code),
     source.build(code).catch(() => null),
     source.changelog(code),
   ]);
-  const profile = info?.response?.[0];
-  if (!profile?.device) return null;
-  const release = builds?.response?.[0];
-  const [name, alias = ''] = String(profile.device).split(' / ');
+  const profile = firstResponse(info);
+  if (typeof profile?.device !== 'string' || !profile.device.trim()) return null;
+  const release = firstResponse(builds);
+  const oem = String(profile.oem ?? '').toLowerCase();
+  const [name, ...aliases] = profile.device.split('/').map(label => label.trim())
+    .filter(Boolean).map(label => modelName(label, oem));
+  if (!name) return null;
   return {
     name,
-    alias,
+    alias: aliases.join(' / '),
     code,
-    oem: String(profile.oem ?? '').toLowerCase(),
+    oem,
     maintained: profile.currently_maintained !== false,
     forum: String(profile.forum ?? ''),
     builds: release?.download && release?.filename ? [{
@@ -139,8 +160,8 @@ async function loadDevice(code: string): Promise<Device | null> {
       date: fullDate(Number(release.timestamp)),
       download: String(release.download),
     }] : [],
-    recovery: [...(profile.initial_installation_images ?? []), ...(profile.extra_images ?? [])]
-      .map((image: unknown) => String(image)),
+    recovery: [profile.initial_installation_images, profile.extra_images]
+      .flatMap(images => Array.isArray(images) ? images.map(String) : []),
     changelog: changelog ?? '',
   };
 }

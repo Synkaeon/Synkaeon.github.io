@@ -16,24 +16,31 @@ function route(code: string, view: string) {
 }
 function showRelease() {
   const [device, tab] = location.hash.slice(1).split('/');
-  const active = releases.find(item => item.dataset.device === device) ?? releases[0];
+  // Only the bare catalogue may select the first device by default.
+  const active = location.hash ? releases.find(item => item.dataset.device === device) : releases[0];
   const view = views.find(link => link.dataset.view === tab) ?? views[0];
-  const code = active.dataset.device!;
-  document.querySelector('.current-model')!.textContent = active.dataset.name!;
-  document.querySelector('.current-code')!.textContent = code;
+  const code = active?.dataset.device;
+  document.querySelector('.current-model')!.textContent = active?.dataset.name ?? 'Choose a device';
+  const currentCode = document.querySelector<HTMLElement>('.current-code')!;
+  currentCode.textContent = code ?? '';
+  currentCode.hidden = !active;
+  document.querySelector<HTMLElement>('.unavailable')!.hidden = !!active;
+  document.querySelector<HTMLElement>('.view-links')!.hidden = !active;
   for (const link of items) {
     link.href = route(link.dataset.code!, view.dataset.view!);
     link.ariaCurrent = link.dataset.code === code ? 'true' : null;
   }
-  for (const link of views) {
-    link.href = route(code, link.dataset.view!);
-    link.ariaCurrent = link === view ? 'page' : null;
-  }
   for (const release of releases) release.hidden = release !== active;
-  for (const panel of active.querySelectorAll<HTMLElement>('[data-panel]')) {
-    panel.hidden = panel.dataset.panel !== view.dataset.view;
+  if (active && code) {
+    for (const link of views) {
+      link.href = route(code, link.dataset.view!);
+      link.ariaCurrent = link === view ? 'page' : null;
+    }
+    for (const panel of active.querySelectorAll<HTMLElement>('[data-panel]')) {
+      panel.hidden = panel.dataset.panel !== view.dataset.view;
+    }
   }
-  const title = active.dataset.name + ' · ' + view.textContent!.trim();
+  const title = active ? active.dataset.name + ' · ' + view.textContent!.trim() : 'No build available';
   document.title = title + ': Synkaeon Downloads';
   document.getElementById('current-view')!.textContent = title;
 }

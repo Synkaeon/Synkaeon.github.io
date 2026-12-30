@@ -34,8 +34,8 @@ const views = [
           <input type="search" placeholder="Find a device" aria-label="Search by device or codename" autocomplete="off"/>
         </label>
         <div class="picker-options">
-          {catalogue.map(({name, code, alias}, i) => (
-            <a data-code={code} href={'#'+code} aria-current={i===0?'true':undefined}>
+          {catalogue.map(({name, code, alias}) => (
+            <a data-code={code} href={'#'+code}>
               <span class="mini-phone" aria-hidden="true"><img src={art.src} width="32" height="60" alt="" /></span>
               <span>{name}<small>{code}{alias && <span class="model-alias"> · {alias}</span>}</small></span>
               <Check size={18} className="picked" aria-hidden="true"/>
@@ -48,22 +48,27 @@ const views = [
         <button type="button" class="mobile-picker" data-dialog="device-sheet" aria-haspopup="dialog" aria-controls="device-sheet">
           <Smartphone size={21} aria-hidden="true"/>
           <span class="sr-only">Change device:</span>
-          <span class="current-model">{catalogue[0].name}</span>
-          <span class="current-code">{catalogue[0].code}</span>
+          <span class="current-model">Choose a device</span>
+          <span class="current-code" hidden></span>
           <ChevronDown size={20} aria-hidden="true"/>
         </button>
-        <div class="view-links" role="group" aria-label="Release views">
-          {views.map(({key,name,Icon},i) => (
-            <a data-view={key} href={'#marble/'+key} aria-current={i===0?'page':undefined}>
+        <noscript>Enable JavaScript to select a device and view its downloads.</noscript>
+        <div class="view-title unavailable" hidden>
+          <h2>No build available</h2>
+          <p>Choose a supported device to see its downloads.</p>
+        </div>
+        <div class="view-links" role="group" aria-label="Release views" hidden>
+          {views.map(({key,name,Icon}) => (
+            <a data-view={key} href={'#'+catalogue[0].code+'/'+key}>
               <Icon size={18} aria-hidden="true"/><span>{name}</span>
             </a>
           ))}
         </div>
         <span class="sr-only" role="status" id="current-view"></span>
-        {catalogue.map(({name, code, alias, forum, builds, recovery, changelog}, i) => {
+        {catalogue.map(({name, code, alias, forum, builds, recovery, changelog}) => {
           const latest = builds[0];
           return (
-            <article data-device={code} data-name={name} aria-label={name} hidden={i!==0}>
+            <article data-device={code} data-name={name} aria-label={name} hidden>
               <section data-panel="latest">
                 <div class="rom-banner">
                   <img src={art.src} width="848" height="640" class="rom-art" alt=""/>

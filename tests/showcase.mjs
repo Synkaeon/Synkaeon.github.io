@@ -102,6 +102,14 @@ try {
   }
   await page.click('.hero-actions .primary');
   await waitForSection(page, '#devices');
+  for (const [code, name] of Object.entries({
+    marble: 'POCO F5', mona: 'Moto G Stylus (2025)', mumba: 'Moto G57 Power',
+    munch: 'POCO F4', myron: 'POCO F8 Ultra', S666LN: 'itel RS4',
+  })) {
+    assert.equal(await page.locator('#'+code+'-title').textContent(), name);
+    assert.equal(await page.locator('#'+code+' .btn').getAttribute('href'), '/downloads/#'+code);
+  }
+  assert.equal(await page.locator('#myron .alias').textContent(), 'Redmi K90 Pro Max');
   for (const id of ['marble','raphael','venus']) {
     const row = page.locator('[data-dialog='+id+']');
     await row.hover();
@@ -113,6 +121,10 @@ try {
     await page.mouse.up();
     const dialog = page.locator('dialog[open]');
     assert.equal(await dialog.getAttribute('id'), id);
+    if (id !== 'marble') {
+      assert.match(await dialog.innerText(), /No official build/);
+      assert.equal(await dialog.locator('a[href*="/downloads/"]').count(), 0);
+    }
     assert.deepEqual(await geometry(row), before);
     if (id === 'marble') await dialog.locator('button').click();
     else if (id === 'raphael') await page.mouse.click(10, 10);
@@ -192,7 +204,7 @@ try {
   await phone.tap('[name=tiles][value=compact] + span');
   assert.equal(await phone.evaluate(() => document.getAnimations().length), 0);
   await phone.tap('[data-dialog=raphael]');
-  assert.ok(await visible(phone.locator('#raphael .btn')));
+  assert.ok(await visible(phone.locator('#raphael .device-source')));
   await phone.tap('#raphael button');
   const credit = phone.locator('.developer-credit').getByRole('link', { name: /\S/ });
   assert.match(await credit.innerText(), /\S/);
