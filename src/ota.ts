@@ -1,5 +1,5 @@
 // Device, build and changelog data from the Synkaeon OTA repository, baked
-// into the pages at build time — the browser never fetches device data.
+// into the pages at build time: the browser never fetches device data.
 //
 // In CI the workflow checks the OTA repo out to ./ota and the build reads it
 // from disk. Locally, a clone at ./ota (git clone --depth 1
@@ -102,7 +102,7 @@ const source: Source = await (async () => {
     const codes = await diskSource(OTA_DIR).codes();
     if (codes.length) return diskSource(OTA_DIR);
   } catch {
-    // No local OTA checkout — fall through to the live source.
+    // No local OTA checkout: fall through to the live source.
   }
   return httpSource();
 })();
@@ -154,6 +154,6 @@ export const catalogue: Device[] = await (async () => {
     return live;
   } catch (error) {
     throw new Error('OTA data unavailable: ' + (error as Error).message +
-      ' — run `git clone --depth 1 https://github.com/Synkaeon/OTA ' + OTA_DIR + '` or build in CI.');
+      ': run `git clone --depth 1 https://github.com/Synkaeon/OTA ' + OTA_DIR + '` or build in CI.');
   }
 })();

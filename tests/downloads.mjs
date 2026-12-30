@@ -104,7 +104,7 @@ export async function checkDownloads(browser, url, audit) {
   await phone.locator('#device-sheet').waitFor({state:'hidden'});
   assert.equal(await phone.locator('.current-model').textContent(), 'Poco F5');
   await phone.tap('.mobile-picker');
-  // The catalogue is live OTA data — compare against the picker's own size.
+  // The catalogue is live OTA data: compare against the picker's own size.
   assert.equal(
     await phone.locator('#device-sheet [data-code]:visible').count(),
     await phone.locator('#device-sheet [data-code]').count(),

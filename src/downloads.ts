@@ -34,7 +34,7 @@ function showRelease() {
     panel.hidden = panel.dataset.panel !== view.dataset.view;
   }
   const title = active.dataset.name + ' · ' + view.textContent!.trim();
-  document.title = title + ' — Synkaeon Downloads';
+  document.title = title + ': Synkaeon Downloads';
   document.getElementById('current-view')!.textContent = title;
 }
 

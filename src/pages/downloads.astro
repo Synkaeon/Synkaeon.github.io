@@ -15,7 +15,7 @@ const views = [
   { key: 'archive', name: 'Archive', Icon: Archive },
 ];
 ---
-<Site downloads title="Downloads — Synkaeon" description="Browse Synkaeon builds for supported devices, with verified checksums, recovery notes and changelogs.">
+<Site downloads title="Downloads: Synkaeon" description="Browse Synkaeon builds for supported devices, with verified checksums, recovery notes and changelogs.">
   <main id="content" class="shell catalogue">
     <header class="catalogue-head">
       <div>
@@ -97,7 +97,7 @@ const views = [
                   ))}
                 </ul>}
                 {!recovery.length && <p class="empty">
-                  No recovery images are listed for this device yet — they ship inside the ROM zip.
+                  No recovery images are listed for this device yet: they ship inside the ROM zip.
                   {forum && <> Ask in the <a href={forum}>release thread</a> if you need a hand.</>}
                 </p>}
               </section>
@@ -119,7 +119,7 @@ const views = [
                     <li><Archive/><div>Synkaeon {file.version}<small>{file.date} · {file.size}</small></div></li>
                   ))}
                 </ul>
-                {builds.length < 2 && <p class="empty">No archived builds yet — Synkaeon {latest.version} is the first release.</p>}
+                {builds.length < 2 && <p class="empty">No archived builds yet: Synkaeon {latest.version} is the first release.</p>}
               </section>
             </article>
           );
