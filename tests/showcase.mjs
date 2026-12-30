@@ -88,8 +88,10 @@ try {
   await page.click('.community summary');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.community[open]').count(), 0);
-  await page.click('.hero-actions .secondary');
+  await page.getByRole('link', { name: 'View gallery', exact: true }).click();
   await waitForSection(page, '#screenshots');
+  assert.equal(await page.locator('#screens-title').innerText(), 'Gallery');
+  assert.equal(await page.locator('.feature.gallery h2').innerText(), 'Gallery');
   const shots = page.locator('.screens a');
   assert.equal(await shots.count(), 6);
   await page.click('.gallery-controls button:last-child');
@@ -104,7 +106,7 @@ try {
   await page.keyboard.press('Enter');
   const viewer = page.locator('#screen-viewer');
   await viewer.waitFor();
-  await audit(page, 'screenshot viewer');
+  await audit(page, 'gallery viewer');
   await page.keyboard.press('ArrowLeft');
   assert.equal(await viewer.locator('.viewer-bar span').textContent(), 'Notifications');
   for (let i = 0; i < await shots.count(); i++) {
@@ -220,7 +222,7 @@ try {
   await phone.tap('.community summary');
   await phone.locator('.community-list').waitFor();
   assert.ok(await visible(phone.locator('.menu-toggle')));
-  await phone.tap('nav a[href="#screenshots"]');
+  await phone.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Gallery' }).tap();
   await phone.locator('nav').waitFor({state: 'hidden'});
   await waitForSection(phone, '#screenshots');
   await phone.emulateMedia({ reducedMotion: 'reduce' });

@@ -18,11 +18,11 @@ const screens = [
 ---
 <section id="screenshots" class="shell content-section" aria-labelledby="screens-title">
   <div class="gallery-head">
-    <h2 id="screens-title">Screenshots</h2>
+    <h2 id="screens-title">Gallery</h2>
     <p>Select a sample screen to enlarge it.</p>
     <div class="gallery-controls">
-      <button type="button" class="icon-button" aria-label="Previous screenshots" disabled><ArrowLeft /></button>
-      <button type="button" class="icon-button" aria-label="Next screenshots"><ArrowRight /></button>
+      <button type="button" class="icon-button" aria-label="Previous gallery images" disabled><ArrowLeft /></button>
+      <button type="button" class="icon-button" aria-label="Next gallery images"><ArrowRight /></button>
     </div>
   </div>
   <div class="screens">
@@ -34,16 +34,16 @@ const screens = [
     ))}
   </div>
 </section>
-<dialog id="screen-viewer" aria-label="Sample screenshot">
+<dialog id="screen-viewer" aria-label="Gallery viewer">
   <div class="viewer-bar">
     <span aria-live="polite"></span>
-    <button class="icon-button" type="button" aria-label="Close screenshot"><X /></button>
+    <button class="icon-button" type="button" aria-label="Close gallery viewer"><X /></button>
   </div>
   <div class="viewer-image"></div>
   <div class="viewer-nav">
-    <button class="icon-button" type="button" aria-label="Previous screenshot"><ArrowLeft /></button>
+    <button class="icon-button" type="button" aria-label="Previous image"><ArrowLeft /></button>
     <span></span>
-    <button class="icon-button" type="button" aria-label="Next screenshot"><ArrowRight /></button>
+    <button class="icon-button" type="button" aria-label="Next image"><ArrowRight /></button>
   </div>
 </dialog>
 

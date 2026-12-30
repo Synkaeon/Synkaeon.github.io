@@ -13,7 +13,7 @@ import art from '../assets/fold.png';
 const wallpaper = await getImage({src: art, width: 624, widths: [360, 624], format: 'webp', quality: 86});
 const inDevelopment = devices.filter(device => !catalogue.some(release => release.code === device.code));
 const features = [
-  { title: 'Screenshots', kind: 'gallery', description: 'Explore the interface.', url: '#screenshots' },
+  { title: 'Gallery', kind: 'gallery', description: 'Explore the interface.', url: '#screenshots' },
   { title: 'Android 17', kind: 'android', description: 'Built on Android 17 QPR2.', url: '#development' },
   { title: 'Open source', kind: 'source', description: 'Explore the code on GitHub.', url: github },
 ];
@@ -27,7 +27,7 @@ const features = [
           <p>Synkaeon is a custom Android ROM. Preview the lock screen, Quick Settings and more, then find a build for your device.</p>
           <div class="hero-actions flex items-center flex-wrap gap-4">
             <a href="#devices" class="btn primary"><Smartphone size={21} />Browse devices</a>
-            <a href="#screenshots" class="btn secondary"><Images size={21} />View screenshots</a>
+            <a href="#screenshots" class="btn secondary"><Images size={21} />View gallery</a>
           </div>
         </div>
         <div class="showcase">
