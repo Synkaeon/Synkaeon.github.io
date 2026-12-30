@@ -387,6 +387,8 @@ dialog .btn { margin-top: 28px }
   .community-list { position: relative; top: auto; padding-inline: 16px; box-shadow: none; border: 0 }
   .hero { grid-template-columns: 1fr; gap: 20px; padding-block: 28px 40px }
   .intro { text-align: center; padding-bottom: 0 }
+  #headline { text-align: center }
+  #headline::first-letter { margin-left: 0 }
   .intro p { margin-inline: auto }
   h1 { font-size: clamp(76px,14vw,104px); margin: 20px 0 }
   .intro p { font-size: 18px; max-width: 25em }
