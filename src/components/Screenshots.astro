@@ -176,9 +176,9 @@ const screens = [
   }
   @media (prefers-reduced-motion: no-preference) {
     .screens { scroll-behavior: smooth }
-    .screens img { transition: scale 180ms var(--ease) }
+    .screens img { transition: scale var(--control-time) var(--ease) }
     .screens a:active img { scale: .985 }
-    .gallery-controls button { transition: opacity 160ms, scale 120ms var(--ease) }
+    .gallery-controls button { transition: opacity var(--control-time) ease-out, scale var(--control-time) var(--ease) }
   }
   @media (hover: hover) {
     .screens a:hover { color: var(--accent) }

@@ -44,6 +44,13 @@ const geometry = locator => locator.evaluate(el => {
   return { x, y, width, height, scrollY };
 });
 
+async function checkStaticHover(locator) {
+  await locator.hover();
+  const effects = await locator.evaluate(el => el.getAnimations({subtree: true})
+    .map(animation => animation.transitionProperty ?? animation.animationName));
+  assert.deepEqual(effects, [], 'Hover should not animate ' + locator);
+}
+
 try {
   // Headless Chrome normally hides the scrollbar, masking scroll-lock layout shifts.
   browser = await chromium.launch({
@@ -85,6 +92,9 @@ try {
   await page.waitForSelector('html[data-mode=light]');
   assert.equal(await page.locator('.swatches, [aria-label="Accent color"]').count(), 0);
   assert.equal(await page.locator('h1 em').evaluate(el => getComputedStyle(el).color), 'rgb(84, 62, 177)');
+  for (const selector of ['.hero-actions .primary', '.hero-actions .secondary', '.feature.gallery', '.back-top', '.github']) {
+    await checkStaticHover(page.locator(selector));
+  }
   await page.click('.community summary');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.community[open]').count(), 0);
@@ -137,7 +147,7 @@ try {
   assert.equal(await page.locator('#myron .alias').textContent(), 'REDMI K90 Pro Max');
   for (const id of ['marble','raphael','venus']) {
     const row = page.locator('[data-dialog='+id+']');
-    await row.hover();
+    await checkStaticHover(row);
     // Hover may scroll the row into view; the baseline must not punish that.
     const before = await geometry(row);
     await page.mouse.down();

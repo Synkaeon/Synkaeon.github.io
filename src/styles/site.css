@@ -26,7 +26,9 @@
   --soft: color-mix(in srgb, var(--key) 14%, var(--base));
   --hover: color-mix(in srgb, var(--text) 8%, transparent);
   --glow: color-mix(in srgb, var(--deep) 34%, transparent);
-  --ease: cubic-bezier(.2,.8,.2,1);
+  --ease: cubic-bezier(.2, 0, 0, 1);
+  --control-time: 160ms;
+  --panel-time: 200ms;
   color-scheme: dark;
   font-family: "Lexend", sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -296,12 +298,11 @@ dialog .btn { margin-top: 28px }
 
 @media (hover:hover) {
   nav a:hover, summary:hover, .secondary:hover { background-color: var(--hover); color: var(--text) }
-  .github:hover, .icon-button:hover, .device-list button:hover { background-color: var(--surface-up) }
+  .github:hover, .icon-button:not(:disabled):hover, .device-list button:hover { background-color: var(--surface-up) }
   .secondary:hover { border-color: var(--accent) }
   .primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--text)) }
   .footer-links a:hover, .developer-credit a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px }
   .feature:hover { background-color: color-mix(in srgb, var(--art) 15%, var(--base)) }
-  .effects .btn:hover { transform: translateY(-1px) }
   .effects .scene .phone { transition: transform 320ms var(--ease) }
   .effects .scene:hover .front { transform: rotate(-11deg) }
   .effects .scene:hover .back { transform: rotate(11deg) }
@@ -444,39 +445,31 @@ dialog .btn { margin-top: 28px }
 }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth }
-  nav a, summary, .feature, .device-list button, .device-icon { transition: background-color 160ms }
-  .btn, .icon-button, .github {
-    transition: background-color 160ms, border-color 160ms, transform 160ms var(--ease), scale 120ms var(--ease);
+  /* Hover is a static color cue. Only pressing a control changes its size. */
+  .btn, .icon-button, .github { transition: scale var(--control-time) var(--ease) }
+  .btn:active { scale: .985 }
+  .icon-button:not(:disabled):active, .github:active { scale: .97 }
+  h1 em { transition: color var(--panel-time) var(--ease) }
+  .community summary svg { transition: transform var(--panel-time) var(--ease) }
+  .mode-button svg, .menu-toggle svg {
+    transition: opacity var(--control-time) ease-out, transform var(--panel-time) var(--ease);
   }
-  .btn:active { scale: .98 }
-  .icon-button:active, .github:active { scale: .96 }
-  h1 em { transition: color 200ms }
-  .community summary svg { transition: transform 180ms var(--ease) }
-  .mode-button svg, .menu-toggle svg { transition: opacity 140ms, transform 180ms var(--ease) }
-  nav.expanded, .community[open] .community-list { animation: menu-in 180ms var(--ease); transform-origin: top }
+  nav.expanded, .community[open] .community-list { animation: menu-in var(--panel-time) var(--ease) }
   /* Retain the top layer until the panel and backdrop finish fading out. */
   dialog, dialog::backdrop {
     opacity: 0;
-    transition: opacity 160ms ease-out, transform 160ms var(--ease),
-      display 160ms allow-discrete, overlay 160ms allow-discrete;
+    transition: opacity var(--panel-time) ease-out, transform var(--panel-time) var(--ease),
+      display var(--panel-time) allow-discrete, overlay var(--panel-time) allow-discrete;
   }
-  dialog { transform: translateY(12px) }
+  dialog { transform: translateY(6px) }
   dialog[open], dialog[open]::backdrop { opacity: 1; transform: none }
   @starting-style {
     dialog[open], dialog[open]::backdrop { opacity: 0 }
-    dialog[open] { transform: translateY(12px) }
+    dialog[open] { transform: translateY(6px) }
   }
 }
 @keyframes menu-in {
-  from { opacity: 0; transform: translateY(-5px) scale(.98) }
-}
-@media (prefers-reduced-motion: no-preference) and (hover: hover) {
-  .effects :is(.back-top, .device-list button) > svg:last-child,
-  .effects .feature-link { transition: transform 200ms var(--ease) }
-  .effects .source:hover .feature-link { transform: translate(2px,-2px) }
-  .effects .back-top:hover svg { transform: translateY(-3px) }
-  .effects :is(.gallery, .android):hover .feature-link { transform: translateY(3px) }
-  .effects .device-list button:hover > svg:last-child { transform: translateX(3px) }
+  from { opacity: 0; transform: translateY(-4px) }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important }
