@@ -97,8 +97,9 @@ const views = [
                   <p>{name}{alias && ' / '+alias} · Synkaeon {latest.version}</p>
                 </div>
                 {recovery.length > 0 && <ul class="file-list">
-                  {recovery.map(image => (
-                    <li><FileBox/><div>{image}<small>Flash before sideloading · ships in the ROM zip</small></div></li>
+                  {recovery.map(({image, link}) => (
+                    <li><FileBox/><div>{image}<small>Flash before sideloading · ships in the ROM zip</small></div>
+                      {link && <a class="file-action" href={link} aria-label={'Download '+image}><Download size={20} aria-hidden="true"/></a>}</li>
                   ))}
                 </ul>}
                 {!recovery.length && <p class="empty">

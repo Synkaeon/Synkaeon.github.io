@@ -33,7 +33,7 @@ export interface Device {
   maintained: boolean;
   forum: string;
   builds: Build[];
-  recovery: string[];
+  recovery: { image: string; link: string }[];
   changelog: string;
 }
 
@@ -150,6 +150,7 @@ async function loadDevice(code: string): Promise<Device | null> {
   const [name, ...aliases] = profile.device.split('/').map(label => label.trim())
     .filter(Boolean).map(label => modelName(label, oem));
   if (!name) return null;
+  const links = (profile.image_links ?? {}) as Record<string, unknown>;
   return {
     name,
     alias: aliases.join(' / '),
@@ -167,7 +168,8 @@ async function loadDevice(code: string): Promise<Device | null> {
       download: pageLink(String(release.download)),
     }] : [],
     recovery: [profile.initial_installation_images, profile.extra_images]
-      .flatMap(images => Array.isArray(images) ? images.map(String) : []),
+      .flatMap(images => Array.isArray(images) ? images.map(String) : [])
+      .map(image => ({ image, link: /^https:/.test(String(links[image])) ? pageLink(String(links[image])) : '' })),
     changelog: changelog ?? '',
   };
 }

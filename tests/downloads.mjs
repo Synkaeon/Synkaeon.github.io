@@ -67,7 +67,7 @@ export async function checkDownloads(browser, url, audit) {
     assert.equal(await page.evaluate(()=>window.copiedText), text);
   }
   await page.click('[data-view=recovery]');
-  await page.waitForSelector('[data-device=marble] [data-panel=recovery] .empty');
+  await page.waitForSelector('[data-device=marble] [data-panel=recovery] .file-list');
   await page.click('[data-view=archive]');
   await page.waitForSelector('[data-device=marble] [data-panel=archive] .empty');
   await page.click('[data-view=changelog]');
