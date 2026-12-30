@@ -144,7 +144,7 @@ h1 {
 #headline::first-letter {
   margin-left: -0.082em;
 }
-#headline em { font-style: normal; color: var(--accent) }
+#headline em { display: block; font-style: normal; color: var(--accent) }
 .intro p {
   font-size: clamp(18px, 1.46vw, 21px);
   color: var(--muted);

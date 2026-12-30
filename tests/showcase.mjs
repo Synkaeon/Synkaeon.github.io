@@ -58,7 +58,7 @@ try {
   const url = server.urls?.local[0] ?? 'http://127.0.0.1:' + server.port;
   await page.goto(url, { waitUntil: 'networkidle' });
   assert.match(await page.locator('#headline').evaluate(el => getComputedStyle(el).fontFamily),
-    /^Helvetica,.*Arial, sans-serif$/);
+    /^Lexend, sans-serif$/);
   const footprint = await page.evaluate(() => {
     const entries = [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
       .filter(entry => new URL(entry.name).origin === location.origin);
@@ -121,7 +121,7 @@ try {
     assert.deepEqual(await geometry(row), before);
   }
 
-  for (const width of [1920, 1440, 1280, 1024, 900, 841, 768, 412, 390, 360, 320]) {
+  for (const width of [1920, 1440, 1280, 1024, 900, 841, 840, 768, 620, 412, 390, 360, 320]) {
     await page.setViewportSize({ width, height: 800 });
     const ok = await page.evaluate(() => {
       const actions = [...document.querySelectorAll('.hero-actions a')];
