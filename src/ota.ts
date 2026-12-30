@@ -128,7 +128,9 @@ function modelName(label: string, oem: string) {
       .replace(/\bstylus\b/i, 'Stylus').replace(/\bpower\b/i, 'Power')
       .replace(/ - (\d{4})$/, ' ($1)');
   }
-  return name.replace(/^poco\b/i, 'POCO').replace(/^redmi\b/i, 'Redmi');
+  // The OTA files leave the brand out, such as "11T".
+  if (oem === 'xiaomi' && !/^(xiaomi|redmi|poco|mi)\b/i.test(name)) return 'Xiaomi ' + name;
+  return name.replace(/^poco\b/i, 'POCO').replace(/^redmi\b/i, 'REDMI');
 }
 
 async function loadDevice(code: string): Promise<Device | null> {

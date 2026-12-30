@@ -109,7 +109,7 @@ try {
     assert.equal(await page.locator('#'+code+'-title').textContent(), name);
     assert.equal(await page.locator('#'+code+' .btn').getAttribute('href'), '/downloads/#'+code);
   }
-  assert.equal(await page.locator('#myron .alias').textContent(), 'Redmi K90 Pro Max');
+  assert.equal(await page.locator('#myron .alias').textContent(), 'REDMI K90 Pro Max');
   for (const id of ['marble','raphael','venus']) {
     const row = page.locator('[data-dialog='+id+']');
     await row.hover();

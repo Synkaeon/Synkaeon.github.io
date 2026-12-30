@@ -7,6 +7,6 @@ export const community = [
 // Devices still in bring-up. Released devices come from the OTA repository
 // through src/ota.ts and are rendered alongside these on the homepage.
 export const devices = [
-  { name: 'Redmi K20 Pro', alias: 'Mi 9T Pro', code: 'raphael' },
+  { name: 'REDMI K20 Pro', alias: 'Mi 9T Pro', code: 'raphael' },
   { name: 'Mi 11', alias: '', code: 'venus' },
 ] as const;
