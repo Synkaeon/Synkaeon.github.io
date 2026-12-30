@@ -51,9 +51,10 @@ window.addEventListener('hashchange', showRelease);
 showRelease();
 
 function filterDevices() {
-  const term = search.value.toLowerCase().trim();
+  const terms = search.value.trim().toLowerCase().split(/\s+/);
   for (const option of items) {
-    option.hidden = !option.textContent!.toLowerCase().includes(term);
+    const label = option.textContent!.toLowerCase();
+    option.hidden = !terms.every(term => label.includes(term));
   }
   document.querySelector<HTMLElement>('.no-match')!.hidden = items.some(item => !item.hidden);
 }
@@ -79,7 +80,10 @@ sheet.addEventListener('close', () => {
 
 const copyStatus = document.querySelector<HTMLElement>('.copy-status')!;
 let timeout: number;
+let copyAttempt = 0;
 function resetFeedback() {
+  // A pending clipboard permission prompt may outlive the current device or tab.
+  copyAttempt++;
   clearTimeout(timeout);
   copyStatus.textContent = '';
   for (const button of all('.copied')) button.classList.remove('copied');
@@ -89,11 +93,14 @@ for (const button of all('.copy-hash')) {
   button.addEventListener('click', async () => {
     const code = button.parentElement!.querySelector('code')!;
     resetFeedback();
+    const attempt = copyAttempt;
     try {
       await navigator.clipboard.writeText(code.textContent!);
+      if (attempt !== copyAttempt) return;
       button.classList.add('copied');
       copyStatus.textContent = code.dataset.hash === 'md5' ? 'MD5 copied' : 'SHA-256 copied';
     } catch {
+      if (attempt !== copyAttempt) return;
       const selection = window.getSelection();
       selection?.selectAllChildren(code);
       copyStatus.textContent = 'Checksum selected. Use Copy to save it.';

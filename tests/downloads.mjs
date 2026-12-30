@@ -51,6 +51,9 @@ export async function checkDownloads(browser, url, audit) {
   await page.context().setOffline(true);
   await page.fill('.device-search input', 'unlisted');
   await page.waitForSelector('.no-match');
+  await page.fill('.device-search input', '  POCO F5   marble ');
+  assert.deepEqual(await page.locator('.picker-options a:visible').evaluateAll(
+    links => links.map(link => link.dataset.code)), ['marble']);
   await page.fill('.device-search input', 'k90');
   assert.equal(await page.locator('.picker-options a:visible').count(), 1);
   await page.click('[data-code=myron]');
@@ -68,8 +71,14 @@ export async function checkDownloads(browser, url, audit) {
     assert.equal(await page.locator('.copy-status').textContent(), hash === 'md5' ? 'MD5 copied' : 'SHA-256 copied');
     assert.equal(await page.locator('.copy-hash.copied').count(), 1);
   }
+  // Simulate a delayed clipboard result arriving on a different tab.
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => new Promise(resolve => { window.finishCopy = resolve; });
+  });
+  await page.locator('[data-device=marble] .copy-hash').first().click();
   await page.click('[data-view=recovery]');
   await page.waitForSelector('[data-device=marble] [data-panel=recovery] .file-list');
+  await page.evaluate(() => window.finishCopy());
   assert.equal(await page.locator('.copy-status').textContent(), '');
   assert.equal(await page.locator('.copy-hash.copied').count(), 0);
   await page.click('[data-view=archive]');
