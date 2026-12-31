@@ -1,8 +1,11 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Synkaeon/.github/refs/heads/main/profile/Banner-animated.svg" alt="Synkaeon">
+</p>
+
 <h1 align="center">Synkaeon</h1>
 
 <p align="center">
-  <strong>Make it yours.</strong><br>
-  Synkaeon is a community-built version of Android for select phones.
+  An up-to-date, reliable Android ROM built on AOSP and LineageOS, customizable with Aeon Lab in Settings.
 </p>
 
 <p align="center">
