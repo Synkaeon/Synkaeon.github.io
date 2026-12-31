@@ -7,6 +7,10 @@ import { catalogue } from '../ota';
 import fold from '../assets/fold.png';
 import '../styles/downloads.css';
 
+const defaultDevice = 'marble'; // POCO F5
+const modelNames = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
+const pickerDevices = [...catalogue].sort((a, b) => modelNames.compare(a.name, b.name));
+
 const art = await getImage({ src: fold, width: 848, height: 640, fit: 'cover', format: 'webp', quality: 84 });
 const views = [
   { key: 'latest', name: 'Latest', Icon: Package },
@@ -34,7 +38,7 @@ const views = [
           <input type="search" placeholder="Find a device" aria-label="Search by device or codename" autocomplete="off"/>
         </label>
         <div class="picker-options">
-          {catalogue.map(({name, code, alias}) => (
+          {pickerDevices.map(({name, code, alias}) => (
             <a data-code={code} href={'#'+code}>
               <span class="mini-phone" aria-hidden="true"><img src={art.src} width="32" height="60" alt="" /></span>
               <span>{name}<small>{code}{alias && <span class="model-alias"> · {alias}</span>}</small></span>
@@ -57,9 +61,9 @@ const views = [
           <h2>No build available</h2>
           <p>Choose a supported device to see its downloads.</p>
         </div>
-        <div class="view-links" role="group" aria-label="Release views" hidden>
+        <div class="view-links" data-default-device={defaultDevice} role="group" aria-label="Release views" hidden>
           {views.map(({key,name,Icon}) => (
-            <a data-view={key} href={'#'+catalogue[0].code+'/'+key}>
+            <a data-view={key} href={'#'+defaultDevice+'/'+key}>
               <Icon size={18} aria-hidden="true"/><span>{name}</span>
             </a>
           ))}

@@ -17,8 +17,9 @@ function route(code: string, view: string) {
 }
 function showRelease() {
   const [device, tab] = location.hash.slice(1).split('/');
-  // Only the bare catalogue may select the first device by default.
-  const active = location.hash ? releases.find(item => item.dataset.device === device) : releases[0];
+  // Never substitute the default for an invalid or unavailable device link.
+  const requested = location.hash ? device : viewLinks.dataset.defaultDevice;
+  const active = releases.find(item => item.dataset.device === requested);
   const view = views.find(link => link.dataset.view === tab) ?? views[0];
   const code = active?.dataset.device;
   document.querySelector('.current-model')!.textContent = active?.dataset.name ?? 'Choose a device';

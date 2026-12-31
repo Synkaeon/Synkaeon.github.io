@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 
+const visibleCodes = page => page.locator('.picker-options a:visible')
+  .evaluateAll(links => links.map(link => link.dataset.code));
+
 export async function checkDownloads(browser, url, audit) {
   const page = await browser.newPage({viewport: {width: 1366, height: 768}, colorScheme: 'light'});
   page.setDefaultTimeout(4500);
@@ -28,7 +31,15 @@ export async function checkDownloads(browser, url, audit) {
   assert.equal(await page.locator('nav [aria-current="page"]').innerText(), 'Downloads');
   assert.equal(await page.locator('a[href$="#devices"]').count(), 0);
   await page.waitForSelector('.picker-options [data-code=marble]');
-  await page.waitForSelector('.rom-action:visible');
+  await page.waitForSelector('[data-device=marble] .rom-action:visible');
+  assert.equal(await page.locator('[data-code][aria-current]').getAttribute('data-code'), 'marble');
+  assert.equal(await page.locator('[data-view=recovery]').getAttribute('href'), '#marble/recovery');
+  const releases = await page.locator('article[data-device]').evaluateAll(articles =>
+    articles.map(el => ({ code: el.dataset.device, name: el.dataset.name })));
+  const alphabetical = releases.toSorted((a, b) =>
+    a.name.localeCompare(b.name, 'en', { sensitivity: 'base', numeric: true }));
+  const expectedCodes = alphabetical.map(device => device.code);
+  assert.deepEqual(await visibleCodes(page), expectedCodes);
   for (const [code, name] of Object.entries({
     marble: 'POCO F5', mona: 'Moto G Stylus (2025)', mumba: 'Moto G57 Power',
     munch: 'POCO F4', myron: 'POCO F8 Ultra', S666LN: 'itel RS4',
@@ -37,6 +48,11 @@ export async function checkDownloads(browser, url, audit) {
     assert.equal(await page.locator('[data-code='+code+']').getAttribute('href'), '#'+code);
   }
   assert.match(await page.locator('[data-code=myron] .model-alias').textContent(), /REDMI K90 Pro Max/);
+  await page.goto(new URL('downloads/#mumba/recovery', url).href);
+  await page.waitForSelector('[data-device=mumba] [data-panel=recovery]');
+  assert.equal(await page.locator('[data-code][aria-current]').getAttribute('data-code'), 'mumba');
+  await page.goto(new URL('downloads/', url).href);
+  await page.waitForSelector('[data-device=marble] .rom-action:visible');
   for (const hash of ['raphael', 'venus/recovery', 'unknown', '/latest']) {
     await page.goto(new URL('downloads/#'+hash, url).href);
     await page.waitForSelector('.unavailable');
@@ -63,9 +79,12 @@ export async function checkDownloads(browser, url, audit) {
   await page.context().setOffline(true);
   await page.fill('.device-search input', 'unlisted');
   await page.waitForSelector('.no-match');
+  await page.fill('.device-search input', 'POCO');
+  // F3, F4 and F5 stay in model order even as the OTA catalogue grows.
+  const pocoCodes = await visibleCodes(page);
+  assert.deepEqual(pocoCodes.filter(code => ['alioth', 'munch', 'marble'].includes(code)), ['alioth', 'munch', 'marble']);
   await page.fill('.device-search input', '  POCO F5   marble ');
-  assert.deepEqual(await page.locator('.picker-options a:visible').evaluateAll(
-    links => links.map(link => link.dataset.code)), ['marble']);
+  assert.deepEqual(await visibleCodes(page), ['marble']);
   await page.fill('.device-search input', 'k90');
   assert.equal(await page.locator('.picker-options a:visible').count(), 1);
   await page.click('[data-code=myron]');
@@ -142,9 +161,13 @@ export async function checkDownloads(browser, url, audit) {
   await phone.tap('.menu-toggle');
   await phone.tap('nav a[href="/downloads/"]');
   await phone.waitForURL(new URL('downloads/', url).href);
+  await phone.waitForSelector('[data-device=marble] .rom-action:visible');
+  assert.equal(await phone.locator('.current-model').textContent(), 'POCO F5');
   await phone.tap('.mobile-picker');
-  await phone.tap('#device-sheet [data-code=marble]');
-  await phone.waitForSelector('[data-device=marble] [data-panel=latest]');
+  await phone.waitForSelector('#device-sheet[open]');
+  assert.deepEqual(await visibleCodes(phone), expectedCodes);
+  await phone.tap('#device-sheet [data-code=mumba]');
+  await phone.waitForSelector('[data-device=mumba] [data-panel=latest]');
   await phone.tap('[data-view=recovery]');
   await phone.tap('.mobile-picker');
   await phone.waitForSelector('#device-sheet[open]');
