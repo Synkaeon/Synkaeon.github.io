@@ -93,7 +93,12 @@ try {
   await page.waitForSelector('html[data-mode=light]');
   assert.equal(await page.locator('.swatches, [aria-label="Accent color"]').count(), 0);
   assert.equal(await page.locator('h1 em').evaluate(el => getComputedStyle(el).color), 'rgb(84, 62, 177)');
-  const download = page.getByRole('link', { name: 'Download for your device', exact: true });
+  const download = page.getByRole('link', { name: 'Get Synkaeon', exact: true });
+  assert.equal(await download.locator('svg').count(), 0);
+  assert.equal(await page.getByRole('heading', { level: 1, name: 'What is Synkaeon?' }).count(), 1);
+  const intro = await page.locator('.intro p').textContent();
+  assert.match(intro, /custom Android ROM/);
+  assert.doesNotMatch(intro, /Android \d+/);
   assert.equal(await page.locator('.hero a').count(), 1);
   assert.equal(await download.getAttribute('href'), '/downloads/');
   assert.deepEqual(await page.locator('nav > a').allTextContents(), ['Home', 'Gallery', 'Downloads']);
@@ -142,8 +147,13 @@ try {
   assert.ok(await shots.first().evaluate(el => el === document.activeElement));
   assert.deepEqual(await geometry(shots.first()), beforeViewer);
   await audit(page, 'light');
+  const development = page.locator('.feature[href="#development"]');
+  assert.equal(await development.locator('h2').innerText(), 'Development');
+  assert.equal(await development.locator('p').innerText(), 'See what we’re working on.');
+  assert.equal(await page.locator('#development .eyebrow').innerText(), 'In development');
+  assert.match(await page.locator('#development h2').innerText(), /^Android \d+/);
   for (let visit = 0; visit < 2; visit++) {
-    await page.click('.feature.android');
+    await development.click();
     await waitForSection(page, '#development');
     assert.equal(await page.locator('dialog[open]').count(), 0);
   }
@@ -152,16 +162,23 @@ try {
     const ok = await page.evaluate(() => {
       const action = document.querySelector('.hero-download');
       const label = document.createRange();
-      label.selectNodeContents(action.lastChild);
+      label.selectNodeContents(action);
       const header = document.querySelector('.site-head');
       const galleryHead = document.querySelector('.gallery-head');
+      const copy = document.querySelector('.intro p');
       const headline = document.querySelector('#headline');
       const lines = Math.round(headline.offsetHeight / parseFloat(getComputedStyle(headline).lineHeight));
+      const copyRect = copy.getBoundingClientRect();
+      const copySize = parseFloat(getComputedStyle(copy).fontSize);
+      const buttonSize = parseFloat(getComputedStyle(action).fontSize);
       return document.body.scrollWidth <= innerWidth && galleryHead.scrollWidth <= galleryHead.clientWidth + 1
         && header.scrollWidth <= header.clientWidth + 1
-        && action.scrollWidth <= action.clientWidth + 1 && label.getClientRects().length === 1 && lines === 2;
+        && (innerWidth > 620 || (copySize >= 14 && copySize < buttonSize))
+        && headline.scrollWidth <= headline.clientWidth + 1 && lines === (innerWidth <= 620 ? 2 : 1)
+        && headline.getBoundingClientRect().bottom <= copyRect.top && copyRect.bottom <= action.getBoundingClientRect().top
+        && action.scrollWidth <= action.clientWidth + 1 && label.getClientRects().length === 1;
     });
-    if (!ok) issues.push(['Overflow or unexpected button or headline wrapping', width]);
+    if (!ok) issues.push(['Overflow or unexpected hero wrapping', width]);
   }
   await page.focus('.menu-toggle');
   await page.keyboard.press('Enter');

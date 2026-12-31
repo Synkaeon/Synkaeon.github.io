@@ -23,7 +23,7 @@ export async function checkDownloads(browser, url, audit) {
   });
   await page.goto(url);
   assert.equal(await page.locator('nav a[href="/downloads/"]').innerText(), 'Downloads');
-  await page.getByRole('link', { name: 'Download for your device', exact: true }).click();
+  await page.getByRole('link', { name: 'Get Synkaeon', exact: true }).click();
   await page.waitForURL(new URL('downloads/', url).href);
   assert.equal(await page.locator('nav [aria-current="page"]').innerText(), 'Downloads');
   assert.equal(await page.locator('a[href$="#devices"]').count(), 0);

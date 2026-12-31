@@ -153,21 +153,17 @@ h1 {
   line-height: .99;
 }
 #headline {
-  font-family: "Lexend", sans-serif;
-  font-weight: 700;
-  letter-spacing: -.06em;
-  text-align: left;
+  font-size: clamp(39px, 4.25vw, 62px);
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -.05em;
 }
-#headline::first-letter {
-  margin-left: -0.082em;
-}
-#headline em { display: block; font-style: normal; color: var(--accent) }
+#headline em { font-style: normal; color: var(--accent) }
 .intro p {
-  font-size: clamp(18px, 1.46vw, 21px);
+  max-width: min(94%, 26em);
+  font-size: clamp(17px, 1.35vw, 20px);
+  line-height: 1.6;
   color: var(--muted);
-  max-width: 24em;
-  letter-spacing: -.01em;
-  line-height: 1.52;
   text-wrap: pretty;
 }
 .btn {
@@ -231,6 +227,7 @@ h1 {
 }
 .feature h2 { font-size: clamp(24px,2.2vw,34px); line-height: 1.25; font-weight: 570; letter-spacing: -.045em }
 .feature p { margin-block: 8px 24px; color: var(--muted); max-width: 67%; line-height: 1.4 }
+.android p { text-wrap: balance }
 .feature-link { margin-top: auto; width: 42px; height: 42px; border-radius: 100%; color: var(--art); background: var(--shade) }
 [data-mode=light] .feature-link { color: var(--dark) }
 .content-section { margin-block: clamp(88px,9vw,144px); scroll-margin-top: 56px }
@@ -302,7 +299,6 @@ dialog h2 { font-size: 36px; font-weight: 570; letter-spacing: -.04em; line-heig
   .shell { width: 90% }
   nav > a, summary { padding-inline: 14px }
   .hero { padding-top: 24px }
-  .intro p { max-width: 23em }
   .btn { padding-inline: 20px }
   .feature { border-radius: 28px; min-height: 194px }
   .feature p { font-size: 15px }
@@ -311,7 +307,6 @@ dialog h2 { font-size: 36px; font-weight: 570; letter-spacing: -.04em; line-heig
   .github { width: 46px; padding: 0 }
   .github span, .github svg:last-child { display: none }
   .hero { grid-template-columns: 50% 50%; padding-block: 36px 56px }
-  .intro p { max-width: 20em; font-size: 17px }
   .btn { font-size: 15px; padding-inline: 16px; height: 50px; gap: 8px }
   .btn svg { width: 18px }
   .feature-art { top: 31% }
@@ -356,11 +351,8 @@ dialog h2 { font-size: 36px; font-weight: 570; letter-spacing: -.04em; line-heig
   .community-list { position: relative; top: auto; padding-inline: 16px; box-shadow: none; border: 0 }
   .hero { grid-template-columns: 1fr; gap: 20px; padding-block: 28px 40px }
   .intro { text-align: center; padding-bottom: 0 }
-  #headline { text-align: center }
-  #headline::first-letter { margin-left: 0 }
-  .intro p { margin-inline: auto }
-  h1 { font-size: clamp(76px,14vw,104px); margin: 20px 0 }
-  .intro p { font-size: 18px; max-width: 25em }
+  #headline { font-size: clamp(40px, 8vw, 58px); margin-bottom: 16px }
+  .intro p { margin-inline: auto; text-wrap: balance }
   .btn { padding-inline: 20px; font-size: 16px }
   .showcase { max-width: clamp(365px, 41svh, 520px); width: 100%; margin-inline: auto }
   .features { grid-template-columns: 1fr; gap: 12px }
@@ -375,8 +367,9 @@ dialog h2 { font-size: 36px; font-weight: 570; letter-spacing: -.04em; line-heig
   nav.expanded { top: 68px; right: 20px; width: min(376px, calc(100% - 40px)) }
   .brand { width: 142px; min-height: 44px; display: flex; align-items: center }
   .hero { padding-block: clamp(16px, 2.2svh, 28px) 32px; gap: 12px }
-  h1 { font-size: clamp(60px, 17vw, 88px); margin: 16px 0 }
-  .intro p { font-size: 16px; max-width: 23em; line-height: 1.45; text-wrap: balance }
+  #headline { font-size: clamp(44px, 13vw, 62px) }
+  #headline em { display: block }
+  .intro p { max-width: 26em; font-size: .875rem; line-height: 1.5 }
   .btn { padding-inline: 16px; font-size: 15px; height: 48px }
   .hero-download { margin-top: 20px; height: 52px; font-size: 16px; padding-inline: 12px }
   .showcase { max-width: clamp(300px, 41svh, 440px) }
@@ -413,8 +406,9 @@ dialog h2 { font-size: 36px; font-weight: 570; letter-spacing: -.04em; line-heig
   nav.expanded { top: 56px; max-height: calc(100svh - 68px) }
   .hero { grid-template-columns: 1fr 1fr; gap: 0; padding-block: 8px 24px }
   .intro { padding: 0; text-align: left }
-  h1 { font-size: clamp(44px, 14svh, 72px); margin: 12px 0 }
-  .intro p { margin: 0; font-size: 14px; max-width: min(95%, 24em); line-height: 1.45 }
+  #headline { font-size: clamp(27px, 4.6vw, 40px); margin-bottom: 12px }
+  #headline em { display: inline }
+  .intro p { max-width: 96%; margin: 0; font-size: 14px; line-height: 1.45; text-wrap: pretty }
   .hero-download { margin-top: 16px; font-size: 14px; height: 44px; padding-inline: 8px }
   .showcase { width: 100%; max-width: clamp(236px, 68svh, 356px); margin-inline: auto }
 }

@@ -1,6 +1,6 @@
 ---
 import { getImage } from 'astro:assets';
-import { ArrowDown, ArrowUpRight, Download } from 'lucide-react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { github } from '../data';
 import Site from '../components/Site.astro';
 import { Phones } from '../components/Phone';
@@ -12,7 +12,7 @@ import art from '../assets/fold.png';
 const wallpaper = await getImage({src: art, width: 624, widths: [360, 624], format: 'webp', quality: 86});
 const features = [
   { title: 'Gallery', kind: 'gallery', description: 'Explore the interface.', url: '#screenshots' },
-  { title: 'Android 17', kind: 'android', description: 'Built on Android 17 QPR2.', url: '#development' },
+  { title: 'Development', kind: 'android', description: 'See what we’re working on.', url: '#development' },
   { title: 'Open source', kind: 'source', description: 'Explore the code on GitHub.', url: github },
 ];
 ---
@@ -21,11 +21,9 @@ const features = [
     <main id="content">
       <section class="shell hero" aria-labelledby="headline">
         <div class="intro">
-          <h1 id="headline">Make it <em>yours.</em></h1>
-          <p>Synkaeon is a custom Android ROM. Preview the lock screen, Quick Settings and more, then find a build for your device.</p>
-          <a href="/downloads/" class="btn primary hero-download">
-            <Download size={21} aria-hidden="true" />Download for your device
-          </a>
+          <h1 id="headline">What is <em>Synkaeon?</em></h1>
+          <p>Synkaeon is a custom Android ROM built on AOSP and LineageOS. We focus on keeping Android up to date and reliable for everyday use. Make it yours with Aeon&nbsp;Lab in Settings.</p>
+          <a href="/downloads/" class="btn primary hero-download">Get Synkaeon</a>
         </div>
         <div class="showcase">
           <div class="scene" role="img" aria-label="Concept previews of the Synkaeon lock screen and Quick Settings panel">
