@@ -12,8 +12,9 @@ const canonicalUrl = new URL(Astro.url.pathname, siteUrl).href;
 const ogImageUrl = new URL('/og.png', siteUrl).href;
 const home = downloads ? '/' : '#home';
 const links = [
-  ['Home', home], ['Devices', downloads ? '/#devices' : '#devices'],
-  ['Gallery', downloads ? '/#screenshots' : '#screenshots'], ['Downloads', '/downloads/'],
+  ['Home', home],
+  ['Gallery', downloads ? '/#screenshots' : '#screenshots'],
+  ['Downloads', '/downloads/'],
 ];
 ---
 <!doctype html>

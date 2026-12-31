@@ -248,31 +248,6 @@ h1 {
 .development h2 { margin-top: 12px; font-size: clamp(34px, 4vw, 56px) }
 .development p { max-width: 58ch }
 .development .btn { flex-shrink: 0 }
-.device-list { display: grid; gap: 4px; margin-top: 40px; border-radius: 32px; overflow: hidden }
-.device-list button {
-  display: grid;
-  align-items: center;
-  grid-template-columns: auto 2fr 1fr 1fr auto;
-  gap: 24px;
-  padding: 24px 32px;
-  text-align: left;
-  background: var(--surface);
-  border-radius: 8px;
-}
-.device-list button:focus-visible { outline-offset: -4px }
-.device-list button:active .device-icon { background: var(--accent); color: var(--on-accent) }
-.device-icon {
-  display: grid;
-  place-items: center;
-  border-radius: 20px;
-  width: 56px;
-  height: 56px;
-  background: var(--soft);
-  color: var(--accent);
-}
-.device-name { font-weight: 550; font-size: 21px; letter-spacing: -.02em }
-.device-name small, .codename { display: block; font-weight: 400; font-size: 16px; letter-spacing: normal; color: var(--muted) }
-.status { color: var(--accent) }
 footer {
   border-top: 1px solid var(--line);
   display: grid;
@@ -304,22 +279,17 @@ dialog::backdrop { background: #08060db0 }
 dialog form { position: absolute; top: 16px; right: 16px }
 dialog h2 { font-size: 36px; font-weight: 570; letter-spacing: -.04em; line-height: 1.18; margin-top: 12px }
 .eyebrow { color: var(--accent); font-weight: 550 }
-.catalogue-link { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 550 }
-.catalogue-link:hover { text-decoration: underline; text-underline-offset: 4px }
-.device-source { display: flex; width: fit-content; margin-top: 16px; min-height: 44px }
 @media (max-width: 1220px) and (min-width: 841px) {
   .site-head { gap: 12px }
   .site-head nav > a, .site-head summary { padding-inline: clamp(8px, 1.15vw, 14px); font-size: 15px }
 }
-dialog .alias { color: var(--muted); font-size: 19px; margin-top: 6px }
-dialog .btn { margin-top: 28px }
 
 @media (hover:hover) {
   nav > a:hover, summary:hover { color: var(--accent) }
   nav > a:hover::after { transform: scaleX(1) }
   .community-list a:hover, .secondary:hover { background-color: var(--hover); color: var(--text) }
   .github:hover { background-color: color-mix(in srgb, var(--accent) 12%, var(--soft)) }
-  .icon-button:not(:disabled):hover, .device-list button:hover { background-color: var(--surface-up) }
+  .icon-button:not(:disabled):hover { background-color: var(--surface-up) }
   .secondary:hover { border-color: var(--accent) }
   .primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--text)) }
   .footer-links a:hover, .developer-credit a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px }
@@ -346,7 +316,6 @@ dialog .btn { margin-top: 28px }
   .btn svg { width: 18px }
   .feature-art { top: 31% }
   .feature p { max-width: 72% }
-  .device-list button { gap: 16px; padding-inline: 20px }
   footer { grid-template-columns: 1fr auto auto; padding-top: 24px; gap: 16px 32px }
   .developer-credit { grid-column: 1 / -1; justify-content: center; padding-top: 12px; border-top: 1px solid var(--line) }
   .back-top { grid-area: 1 / 3 }
@@ -399,8 +368,6 @@ dialog .btn { margin-top: 28px }
   .feature-art { width: 156px; right: 1%; top: 4% }
   .feature p { max-width: 60%; margin-block: 6px 16px }
   .development { flex-direction: column; align-items: start; gap: 24px }
-  .device-list button { grid-template-columns: auto 1fr auto auto }
-  .codename { display: none }
 }
 @media (max-width: 620px) {
   .shell { width: calc(100% - 40px) }
@@ -419,12 +386,6 @@ dialog .btn { margin-top: 28px }
   .feature-link { width: 36px; height: 36px }
   .content-section { margin-block: 64px; scroll-margin-top: 20px }
   .content-section p, dialog p { font-size: 16px }
-  .device-list { margin-top: 24px; border-radius: 24px }
-  .device-list button { gap: 12px; padding: 16px; grid-template-columns: auto 1fr auto }
-  .status { display: none }
-  .device-icon { width: 44px; height: 48px; border-radius: 15px }
-  .device-name { font-size: 18px }
-  .device-name small { font-size: 14px }
   dialog {
     margin: auto auto 0;
     width: 100%;
@@ -433,7 +394,6 @@ dialog .btn { margin-top: 28px }
     padding: 28px 24px max(28px, env(safe-area-inset-bottom));
   }
   dialog h2 { font-size: 32px }
-  dialog .btn { width: 100% }
   footer { grid-template-columns: 1fr auto; gap: 12px; font-size: 14px; padding-bottom: max(24px, env(safe-area-inset-bottom)) }
   .back-top { grid-column: 2 }
   .footer-links { grid-column: 1 / -1; justify-content: space-between; gap: 8px }
@@ -461,7 +421,7 @@ dialog .btn { margin-top: 28px }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth }
   nav > a::after { transition: transform var(--panel-time) var(--ease) }
-  nav a, summary, .feature, .device-list button, .btn, .icon-button, .github {
+  nav a, summary, .feature, .btn, .icon-button, .github {
     transition: color var(--control-time) var(--ease), background-color var(--control-time) var(--ease),
       border-color var(--control-time) var(--ease), scale var(--control-time) var(--ease);
   }

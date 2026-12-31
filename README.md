@@ -8,7 +8,6 @@
 <p align="center">
   <a href="https://www.synkaeon.com/">Website</a> ·
   <a href="https://www.synkaeon.com/#screenshots">Gallery</a> ·
-  <a href="https://www.synkaeon.com/#devices">Supported devices</a> ·
   <a href="https://www.synkaeon.com/downloads/"><strong>Downloads</strong></a>
 </p>
 

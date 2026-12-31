@@ -26,8 +26,17 @@ export async function checkDownloads(browser, url, audit) {
   await page.getByRole('link', { name: 'Download for your device', exact: true }).click();
   await page.waitForURL(new URL('downloads/', url).href);
   assert.equal(await page.locator('nav [aria-current="page"]').innerText(), 'Downloads');
+  assert.equal(await page.locator('a[href$="#devices"]').count(), 0);
   await page.waitForSelector('.picker-options [data-code=marble]');
   await page.waitForSelector('.rom-action:visible');
+  for (const [code, name] of Object.entries({
+    marble: 'POCO F5', mona: 'Moto G Stylus (2025)', mumba: 'Moto G57 Power',
+    munch: 'POCO F4', myron: 'POCO F8 Ultra', S666LN: 'itel RS4',
+  })) {
+    assert.equal(await page.locator('[data-device='+code+']').getAttribute('data-name'), name);
+    assert.equal(await page.locator('[data-code='+code+']').getAttribute('href'), '#'+code);
+  }
+  assert.match(await page.locator('[data-code=myron] .model-alias').textContent(), /REDMI K90 Pro Max/);
   for (const hash of ['raphael', 'venus/recovery', 'unknown', '/latest']) {
     await page.goto(new URL('downloads/#'+hash, url).href);
     await page.waitForSelector('.unavailable');
@@ -99,6 +108,8 @@ export async function checkDownloads(browser, url, audit) {
   await page.context().setOffline(false);
   await page.goto(new URL('recovery/',url).href);
   await page.waitForSelector('[data-view=recovery][aria-current=page]');
+  assert.equal(new URL(page.url()).hash, '#marble/recovery');
+  await page.waitForSelector('[data-device=marble] .file-action:visible');
   await page.click('[data-code=mumba]');
   await page.waitForSelector('[data-device=mumba] [data-panel=recovery]');
   await page.setViewportSize({width: 768,height: 375});
@@ -128,8 +139,11 @@ export async function checkDownloads(browser, url, audit) {
   monitor(phone);
   phone.setDefaultTimeout(4500);
   await phone.goto(url);
-  await phone.tap('[data-dialog=marble]');
-  await phone.tap('#marble .btn');
+  await phone.tap('.menu-toggle');
+  await phone.tap('nav a[href="/downloads/"]');
+  await phone.waitForURL(new URL('downloads/', url).href);
+  await phone.tap('.mobile-picker');
+  await phone.tap('#device-sheet [data-code=marble]');
   await phone.waitForSelector('[data-device=marble] [data-panel=latest]');
   await phone.tap('[data-view=recovery]');
   await phone.tap('.mobile-picker');

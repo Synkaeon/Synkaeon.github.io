@@ -1,8 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
-import { ArrowDown, ArrowRight, ArrowUpRight, Download, Smartphone, X } from 'lucide-react';
-import { devices, github } from '../data';
-import { catalogue } from '../ota';
+import { ArrowDown, ArrowUpRight, Download } from 'lucide-react';
+import { github } from '../data';
 import Site from '../components/Site.astro';
 import { Phones } from '../components/Phone';
 import Orbit from '../components/Orbit.astro';
@@ -11,7 +10,6 @@ import Screenshots from '../components/Screenshots.astro';
 import art from '../assets/fold.png';
 
 const wallpaper = await getImage({src: art, width: 624, widths: [360, 624], format: 'webp', quality: 86});
-const inDevelopment = devices.filter(device => !catalogue.some(release => release.code === device.code));
 const features = [
   { title: 'Gallery', kind: 'gallery', description: 'Explore the interface.', url: '#screenshots' },
   { title: 'Android 17', kind: 'android', description: 'Built on Android 17 QPR2.', url: '#development' },
@@ -60,51 +58,5 @@ const features = [
         </div>
         <a class="btn secondary" href={github+'/manifest/tree/cnb'}>View source manifest <ArrowUpRight size={18}/></a>
       </section>
-
-      <section id="devices" class="shell content-section">
-        <h2>Devices</h2>
-        <p>Official builds ship through the <a class="catalogue-link" href="/downloads/">downloads catalogue</a>; the rest are in development.</p>
-        <div class="device-list">
-          {catalogue.map((device) => (
-            <button type="button" data-dialog={device.code} aria-haspopup="dialog">
-              <span class="device-icon"><Smartphone /></span>
-              <span class="device-name">{device.name}{device.alias && <small>{device.alias}</small>}</span>
-              <span class="codename">{device.code}</span>
-              <span class="status">Official</span>
-              <ArrowRight size={21}/>
-            </button>
-          ))}
-          {inDevelopment.map((device) => (
-            <button type="button" data-dialog={device.code} aria-haspopup="dialog">
-              <span class="device-icon"><Smartphone /></span>
-              <span class="device-name">{device.name}{device.alias && <small>{device.alias}</small>}</span>
-              <span class="codename">{device.code}</span>
-              <span class="status">Bring-up</span>
-              <ArrowRight size={21}/>
-            </button>
-          ))}
-        </div>
-      </section>
     </main>
-    {catalogue.map(({code, name, alias, oem, builds}) => (
-      <dialog id={code} aria-labelledby={code+'-title'}>
-        <form method="dialog"><button class="icon-button" aria-label="Close"><X /></button></form>
-        <div class="eyebrow">{code} · Android 17</div>
-        <h2 id={code+'-title'}>{name}</h2>
-        {alias && <div class="alias">{alias}</div>}
-        <p>Synkaeon {builds[0].version} is ready. Grab the build with verified checksums from the downloads catalogue.</p>
-        <a class="btn primary" href={'/downloads/#'+code}>Get Synkaeon {builds[0].version} <ArrowRight size={18}/></a>
-        <a class="catalogue-link device-source" href={'https://github.com/Synkaeon-Devices/device_'+oem+'_'+code}>View device source <ArrowUpRight size={16}/></a>
-      </dialog>
-    ))}
-    {inDevelopment.map(({code, name, alias}) => (
-      <dialog id={code} aria-labelledby={code+'-title'}>
-        <form method="dialog"><button class="icon-button" aria-label="Close"><X /></button></form>
-        <div class="eyebrow">{code} · Android 17</div>
-        <h2 id={code+'-title'}>{name}</h2>
-        {alias && <div class="alias">{alias}</div>}
-        <p>This device is still in development. No official build is available yet.</p>
-        <a class="catalogue-link device-source" href={'https://github.com/Synkaeon-Devices/device_xiaomi_'+code}>View device source <ArrowUpRight size={16}/></a>
-      </dialog>
-    ))}
 </Site>

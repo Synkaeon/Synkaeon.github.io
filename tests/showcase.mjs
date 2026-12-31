@@ -95,6 +95,9 @@ try {
   assert.equal(await page.locator('h1 em').evaluate(el => getComputedStyle(el).color), 'rgb(84, 62, 177)');
   const download = page.getByRole('link', { name: 'Download for your device', exact: true });
   assert.equal(await page.locator('.hero a').count(), 1);
+  assert.equal(await download.getAttribute('href'), '/downloads/');
+  assert.deepEqual(await page.locator('nav > a').allTextContents(), ['Home', 'Gallery', 'Downloads']);
+  assert.equal(await page.locator('#devices, a[href$="#devices"], .device-list, [data-dialog]').count(), 0);
   assert.equal(await page.locator('nav [aria-current="page"]').innerText(), 'Home');
   assert.match(await download.evaluate(el => getComputedStyle(el).transitionProperty), /background-color/);
   for (const control of [download, page.locator('.feature.gallery'), page.locator('.back-top'), page.locator('.github')]) {
@@ -117,7 +120,10 @@ try {
   await page.click('.gallery-controls button:first-child');
   await page.waitForSelector('.gallery-controls button:first-child:disabled');
   await audit(page, 'light');
+  // Bring the whole thumbnail into view before measuring scroll lock and focus restoration.
+  await shots.first().scrollIntoViewIfNeeded();
   await shots.first().focus();
+  const beforeViewer = await geometry(shots.first());
   await page.keyboard.press('Enter');
   const viewer = page.locator('#screen-viewer');
   await viewer.waitFor();
@@ -134,45 +140,13 @@ try {
   await page.keyboard.press('Escape');
   await viewer.waitFor({state:'hidden'});
   assert.ok(await shots.first().evaluate(el => el === document.activeElement));
+  assert.deepEqual(await geometry(shots.first()), beforeViewer);
   await audit(page, 'light');
   for (let visit = 0; visit < 2; visit++) {
     await page.click('.feature.android');
     await waitForSection(page, '#development');
     assert.equal(await page.locator('dialog[open]').count(), 0);
   }
-  await page.click('nav a[href="#devices"]');
-  await waitForSection(page, '#devices');
-  for (const [code, name] of Object.entries({
-    marble: 'POCO F5', mona: 'Moto G Stylus (2025)', mumba: 'Moto G57 Power',
-    munch: 'POCO F4', myron: 'POCO F8 Ultra', S666LN: 'itel RS4',
-  })) {
-    assert.equal(await page.locator('#'+code+'-title').textContent(), name);
-    assert.equal(await page.locator('#'+code+' .btn').getAttribute('href'), '/downloads/#'+code);
-  }
-  assert.equal(await page.locator('#myron .alias').textContent(), 'REDMI K90 Pro Max');
-  for (const id of ['marble','raphael','venus']) {
-    const row = page.locator('[data-dialog='+id+']');
-    await checkStableHover(row);
-    // Hover may scroll the row into view; the baseline must not punish that.
-    const before = await geometry(row);
-    await page.mouse.down();
-    await row.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
-    assert.deepEqual(await geometry(row), before);
-    await page.mouse.up();
-    const dialog = page.locator('dialog[open]');
-    assert.equal(await dialog.getAttribute('id'), id);
-    if (id !== 'marble') {
-      assert.match(await dialog.innerText(), /No official build/);
-      assert.equal(await dialog.locator('a[href*="/downloads/"]').count(), 0);
-    }
-    assert.deepEqual(await geometry(row), before);
-    if (id === 'marble') await dialog.locator('button').click();
-    else if (id === 'raphael') await page.mouse.click(10, 10);
-    else await page.keyboard.press('Escape');
-    await page.locator('dialog#'+id).waitFor({state: 'hidden'});
-    assert.deepEqual(await geometry(row), before);
-  }
-
   for (const width of [1920, 1440, 1280, 1024, 900, 841, 840, 768, 620, 412, 390, 360, 320]) {
     await page.setViewportSize({ width, height: 800 });
     const ok = await page.evaluate(() => {
@@ -200,12 +174,12 @@ try {
   assert.equal(await page.locator('nav').isVisible(), false);
   assert.notEqual(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY), 'hidden');
   await page.click('.menu-toggle');
-  await page.click('nav a[href="#devices"]');
+  await page.click('nav a[href="#screenshots"]');
   assert.equal(await page.locator('nav').isVisible(), false);
-  await waitForSection(page, '#devices');
-  await page.click('[data-dialog=marble]');
-  await audit(page, 'mobile dialog');
-  await page.click('#marble button');
+  await waitForSection(page, '#screenshots');
+  await shots.first().click();
+  await audit(page, 'mobile gallery viewer');
+  await page.click('.viewer-bar button');
 
   const client = await page.context().newCDPSession(page);
   await client.send('Emulation.setCPUThrottlingRate', { rate: 4 });
@@ -217,11 +191,12 @@ try {
   await page.waitForSelector('html[data-mode=dark]');
   await page.locator('h1 em').evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
   assert.equal(await page.locator('h1 em').evaluate(el => getComputedStyle(el).color), 'rgb(191, 177, 255)');
-  await page.click('nav a[href="#devices"]');
-  await waitForSection(page, '#devices');
-  await page.click('[data-dialog=venus]');
-  await page.waitForSelector('dialog#venus[open]');
+  await page.click('.feature.gallery');
+  await waitForSection(page, '#screenshots');
+  await shots.first().click();
+  await viewer.waitFor();
   await page.keyboard.press('Escape');
+  await viewer.waitFor({state: 'hidden'});
   await client.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   assert.equal(await page.locator('html.effects').count(), 0);
@@ -263,9 +238,6 @@ try {
   await phone.tap('.viewer-bar button');
   await phone.setViewportSize({width: 390, height: 844});
   assert.equal(await phone.evaluate(() => document.getAnimations().length), 0);
-  await phone.tap('[data-dialog=raphael]');
-  assert.ok(await visible(phone.locator('#raphael .device-source')));
-  await phone.tap('#raphael button');
   const credit = phone.locator('.developer-credit').getByRole('link', { name: /\S/ }).first();
   assert.match(await credit.innerText(), /\S/);
   assert.equal(await credit.getAttribute('href'), 'https://delroy-pires.vercel.app/');
@@ -279,7 +251,7 @@ try {
   await phone.close();
   await checkDownloads(browser, url, audit);
   assert.deepEqual(issues, []);
-  console.log('Passed layout, keyboard, theme, device, accessibility and reduced-effects checks.');
+  console.log('Passed layout, keyboard, theme, gallery, accessibility and reduced-effects checks.');
 } finally {
   await browser?.close();
   await server.stop();
