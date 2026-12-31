@@ -1,51 +1,26 @@
-# Synkaeon website
+<h1 align="center">Synkaeon</h1>
 
-This front-end showcase uses Astro, React, TypeScript and Tailwind CSS. Astro renders the React phone previews and Lucide icons during the build. The browser gets static HTML, a local font, a responsive WebP wallpaper, CSS, and a small script for interaction. The site does not require a database, a GitHub token or a CDN.
+<p align="center">
+  <strong>Make it yours.</strong><br>
+  Synkaeon is a community-built version of Android for select phones.
+</p>
 
-## Run locally
+<p align="center">
+  <a href="https://www.synkaeon.com/">Website</a> ·
+  <a href="https://www.synkaeon.com/#screenshots">Gallery</a> ·
+  <a href="https://www.synkaeon.com/#devices">Supported devices</a> ·
+  <a href="https://www.synkaeon.com/downloads/"><strong>Downloads</strong></a>
+</p>
 
-Use pnpm with a current Node.js release. Development and tests were run with Node 26 and pnpm 12.
+## Find Synkaeon for your phone
 
-```sh
-pnpm install --frozen-lockfile
-pnpm dev
-```
+Search for your phone on the [Downloads page](https://www.synkaeon.com/downloads/). Choose your exact model to see the latest release and what’s new.
 
-| Command | Purpose |
-| --- | --- |
-| `pnpm check` | Check Astro and TypeScript |
-| `pnpm build` | Generate static files in `dist` |
-| `pnpm preview` | Serve the production build locally |
-| `pnpm test` | Build and run Chrome smoke tests, including axe accessibility checks |
-| `pnpm showcase` | Export `Synkaeon.html` and `Downloads.html` into `showcase/`. Keep them together for offline navigation. |
+## Join the community
 
-The tests use the local Chrome installation through Playwright. Set `CHROME_CHANNEL` to another installed Chromium channel if needed.
+Ask a question, share your setup, or tell us what you’d like to see next on [Telegram](https://t.me/SynkaeonChat) or [Discord](https://discord.gg/kRJuWw3cHW). Follow [@synkaeon](https://x.com/synkaeon) on X for updates.
 
-## Content and behavior
+---
 
-- [Project profile](https://github.com/Synkaeon) and [device trees](https://github.com/Synkaeon-Devices) inform the showcase. Released devices, builds and changelogs are fetched from the [OTA repository](https://github.com/Synkaeon/OTA) through jsDelivr at build time ([ota.ts](src/ota.ts)); devices still in bring-up are listed in [data.ts](src/data.ts). The deploy workflow rebuilds every six hours, so new OTA releases reach the site without a manual push.
-- Open `/downloads/` to browse the catalogue. Share a selection using a fragment such as `/downloads/#marble/recovery`. The `/recovery/` shortcut opens the POCO F5 recovery view.
-- Download buttons link to the official build files, and the checksums shown are the ones published in the OTA repository. Verify a download against them before flashing.
-- The [screenshot gallery](src/components/Screenshots.astro) uses six sample screens made for the site. To publish real captures, replace the WebP files in [src/assets/screenshots](src/assets/screenshots/) and update the captions, alternative text and sample notice in the component.
-- Both light and dark modes use the violet accent. The site follows the system theme unless a visitor selects another mode.
-- The device checks in [site.ts](src/site.ts) affect optional transitions only. A fine pointer, hover support, no reduced-motion preference, no reported data saving, at least four reported threads and at least 4 GB of memory when reported enable enhanced effects. Hardware signals are hints, not a benchmark. The page does not transmit them.
-- Browser-native dialogs, disclosure menus and scroll snapping handle common interactions. The [phone previews](src/components/Phone.tsx) and illustrations are project-specific. There are no animation loops or external fonts.
-
-## Browser checks
-
-Chrome checks cover viewport widths from 320 to 1920 pixels, portrait and landscape touch controls, light and dark themes, local preferences, keyboard navigation, reduced motion, dialogs and simulated lower-end hardware. Automated tests do not cover every device or browser.
-
-## Artwork
-
-The original [Synkaeon banner](https://raw.githubusercontent.com/Synkaeon/.github/refs/heads/main/profile/Banner.svg) is stored in [Banner.svg](src/assets/Banner.svg). The navigation frames the wordmark with its original paths and gradients.
-
-The lock-screen artwork was generated with the built-in image generation tool and saved in [fold.png](src/assets/fold.png). Astro outputs 360 and 624 pixel WebP variants.
-
-<details>
-<summary>Wallpaper generation prompt</summary>
-
-> Create a gorgeous flagship phone stock abstract WALLPAPER ARTWORK ONLY. Vertical full bleed borderless portrait image 1:2 (tall). A single sculptural 3D abstract composition of flowing, curved ribbed silk-glass ribbons, shaped like large undulating, folded rolling hills, looping and folding toward the upper right, with a beautiful dramatic swoop across the bottom and middle. Extremely refined premium Android OEM wallpaper, modern, tactile, minimal, elegant and bold. Monochromatic violet and periwinkle spectrum. Richly shaded inky near-black indigo and deep electric violet shadows, bright luminous lavender ridges and cool soft lilac highlights. Very fine parallel hairline pleats following the curved surface like a silky vinyl record, fine iridescent detail, convincing three-dimensional depth, dreamy soft directional studio lighting. Vary between smooth broad flowing surfaces and precise pinstripes. Keep the upper third calm deep violet and dim for legibility of light text to be placed later. The brightest, most interesting volume visible in the bottom 60% of the composition. Strong contrast of hues and values. Pure art from edge to edge. Absolutely no typography or text, no numbers, no logos, no phone, no clock, no icons, no UI, no border, no mockup, no objects other than the artwork.
-
-</details>
-
+Synkaeon was founded by [Joey](https://github.com/joeyhuab).<br>
 Website by [Deruroi](https://delroy-pires.vercel.app/).

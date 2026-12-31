@@ -7,7 +7,7 @@ import '../styles/site.css';
 
 interface Props { title: string; description: string; downloads?: boolean }
 const { title, description, downloads = false } = Astro.props;
-const siteUrl = Astro.site ?? new URL('https://synkaeon.com');
+const siteUrl = Astro.site ?? new URL('https://www.synkaeon.com');
 const canonicalUrl = new URL(Astro.url.pathname, siteUrl).href;
 const ogImageUrl = new URL('/og.png', siteUrl).href;
 const home = downloads ? '/' : '#home';
