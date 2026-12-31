@@ -72,14 +72,26 @@ document.addEventListener('click', e => {
   }
 });
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape') return;
-  if (community.open) {
-    community.open = false;
-    get('summary').focus();
-  } else if (nav.classList.contains('expanded')) {
-    setMenu(false);
-    menu.focus();
+  if (e.key === 'Escape') {
+    if (community.open) {
+      community.open = false;
+      get('summary').focus();
+    } else if (nav.classList.contains('expanded')) {
+      setMenu(false);
+      menu.focus();
+    }
+    return;
   }
+  if (e.defaultPrevented || e.repeat || e.isComposing ||
+      e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+  if (document.querySelector('dialog[open]')) return;
+  if (e.target instanceof HTMLElement &&
+      (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) return;
+  const index = ['1', '2', '3'].indexOf(e.key);
+  const link = index >= 0 ? nav.querySelectorAll<HTMLAnchorElement>(':scope > a')[index] : null;
+  if (!link) return;
+  e.preventDefault();
+  link.click();
 });
 
 document.querySelectorAll<HTMLElement>('[data-dialog]').forEach(trigger => {
