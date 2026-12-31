@@ -133,7 +133,7 @@ try {
   assert.equal(await page.locator('#screens-title').innerText(), 'Gallery');
   assert.equal(await page.locator('.feature.gallery h2').innerText(), 'Gallery');
   const shots = page.locator('.screens a');
-  assert.equal(await shots.count(), 6);
+  assert.equal(await shots.count(), 7);
   await page.click('.gallery-controls button:last-child');
   await page.waitForFunction(() => {
     const strip = document.querySelector('.screens');

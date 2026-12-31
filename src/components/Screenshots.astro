@@ -4,22 +4,23 @@ import lock from '../assets/screenshots/lock.webp';
 import home from '../assets/screenshots/home.webp';
 import quick from '../assets/screenshots/quick-settings.webp';
 import settings from '../assets/screenshots/settings.webp';
-import style from '../assets/screenshots/style.webp';
+import aeonLab from '../assets/screenshots/aeon-lab.webp';
+import about from '../assets/screenshots/about.webp';
 import notifications from '../assets/screenshots/notifications.webp';
 
 const screens = [
-  { image: lock, label: 'Lock screen', alt: 'Stacked clock and fingerprint shortcut on a violet wallpaper' },
-  { image: home, label: 'Home screen', alt: 'Scalloped analog clock widget and matching purple app icons' },
-  { image: quick, label: 'Quick Settings', alt: 'Two columns of controls above a compact media player' },
-  { image: settings, label: 'Settings', alt: 'Light settings page with grouped controls and pastel icons' },
-  { image: style, label: 'Wallpaper & style', alt: 'Lock and home screen previews with system color choices' },
-  { image: notifications, label: 'Notifications', alt: 'Message, calendar and weather cards below the quick controls' },
+  { image: lock, label: 'Lock screen', alt: 'Tall condensed clock with fingerprint ring and quick shortcuts on a violet wave wallpaper' },
+  { image: home, label: 'Home screen', alt: 'Date and weather readout, app icons, and a translucent search bar on a violet wave wallpaper' },
+  { image: quick, label: 'Quick Settings', alt: 'Quick toggle grid, brightness and volume sliders, and media player over a blurred purple backdrop' },
+  { image: settings, label: 'Settings', alt: 'Dark settings page featuring Aeon, Aeon Lab, and grouped controls with pastel icons' },
+  { image: aeonLab, label: 'Aeon Lab', alt: 'Dark Aeon Lab customization menu with themes, lock screen, status bar, quick settings, notifications, and power menu options' },
+  { image: about, label: 'About', alt: 'Android version page showing the Synkaeon Official banner, maintainer card, device info, and Android 17 build details' },
+  { image: notifications, label: 'Notifications', alt: 'Collapsed quick toggles above brightness and volume sliders and the blurred notification shade' },
 ];
 ---
 <section id="screenshots" class="shell content-section" aria-labelledby="screens-title">
   <div class="gallery-head">
     <h2 id="screens-title">Gallery</h2>
-    <p>Select a sample screen to enlarge it.</p>
     <div class="gallery-controls">
       <button type="button" class="icon-button" aria-label="Previous gallery images" disabled><ArrowLeft /></button>
       <button type="button" class="icon-button" aria-label="Next gallery images"><ArrowRight /></button>
@@ -103,10 +104,9 @@ const screens = [
 </script>
 
 <style>
-  .gallery-head { display: grid; grid-template-columns: 1fr auto; align-items: end; margin-bottom: 32px }
-  .gallery-head p { grid-column: 1; margin-top: 12px }
+  .gallery-head { display: grid; grid-template-columns: 1fr auto; align-items: center; margin-bottom: 32px }
   .gallery-controls, .viewer-bar, .viewer-nav { display: flex; align-items: center; gap: 8px }
-  .gallery-controls { grid-column: 2; grid-row: 1 / 3 }
+  .gallery-controls { grid-column: 2 }
   .gallery-controls button:disabled { opacity: .4; cursor: default }
   .screens {
     display: grid;
@@ -141,7 +141,7 @@ const screens = [
   .viewer-bar { justify-content: space-between; padding: 0 0 8px 8px; font-weight: 560 }
   .viewer-image { touch-action: pan-y pinch-zoom }
   .viewer-image img {
-    width: min(410px, calc(100vw - 48px), (100dvh - 156px) * 390 / 844);
+    width: min(410px, calc(100vw - 48px), (100dvh - 156px) * 780 / 1695);
     height: auto;
     margin-inline: auto;
     border-radius: 20px;
@@ -157,9 +157,7 @@ const screens = [
     #screens-title { font-size: clamp(32px, 7.8vw, 52px) }
   }
   @media (max-width: 620px) {
-    .gallery-head { align-items: center; margin-bottom: 24px }
-    .gallery-head p { grid-column: 1 / -1; margin-top: 8px }
-    .gallery-controls { grid-row: 1 }
+    .gallery-head { margin-bottom: 24px }
     .screens { grid-auto-columns: min(74%, 280px) }
     .screens a { font-size: 16px }
     .screens img { margin-bottom: 12px }
@@ -170,7 +168,7 @@ const screens = [
   @media (max-height: 500px) and (orientation: landscape) {
     #screen-viewer[open] { display: grid; grid-template-columns: auto 1fr; column-gap: 16px }
     .viewer-image { grid-row: 1 / 3 }
-    .viewer-image img { width: calc((100dvh - 48px) * 390 / 844) }
+    .viewer-image img { width: calc((100dvh - 48px) * 780 / 1695) }
     .viewer-bar { align-self: start; width: 224px }
     .viewer-nav { align-self: end }
   }
