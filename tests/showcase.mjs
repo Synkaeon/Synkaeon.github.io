@@ -52,6 +52,22 @@ async function checkStableHover(locator) {
   assert.deepEqual(effects, [], 'Hover should only animate colors on ' + locator);
 }
 
+async function checkFooterCredit(page, touch = false) {
+  const credit = page.locator('footer .developer-credit');
+  assert.equal((await credit.innerText()).replace(/\s+/g, ' ').trim(), 'Website developed by Deruroi · Contributors');
+  for (const [name, href] of [
+    ['Deruroi', 'https://delroy-pires.vercel.app/'],
+    ['Contributors', 'https://github.com/Synkaeon/Synkaeon.github.io/graphs/contributors'],
+  ]) {
+    const link = credit.getByRole('link', { name, exact: true });
+    assert.equal(await link.getAttribute('href'), href);
+    assert.equal(await link.getAttribute('target'), '_blank');
+    assert.match(await link.getAttribute('rel'), /\bnoopener\b/);
+    if (touch) await link.tap({ trial: true });
+    else await link.click({ trial: true });
+  }
+}
+
 try {
   // Headless Chrome normally hides the scrollbar, masking scroll-lock layout shifts.
   browser = await chromium.launch({
@@ -105,6 +121,7 @@ try {
   assert.equal(await page.locator('#devices, a[href$="#devices"], .device-list, [data-dialog]').count(), 0);
   assert.equal(await page.locator('nav [aria-current="page"]').innerText(), 'Home');
   assert.match(await download.evaluate(el => getComputedStyle(el).transitionProperty), /background-color/);
+  await checkFooterCredit(page);
   for (const control of [download, page.locator('.feature.gallery'), page.locator('.back-top'), page.locator('.github')]) {
     await checkStableHover(control);
   }
@@ -157,8 +174,15 @@ try {
     await waitForSection(page, '#development');
     assert.equal(await page.locator('dialog[open]').count(), 0);
   }
-  for (const width of [1920, 1440, 1280, 1024, 900, 841, 840, 768, 620, 412, 390, 360, 320]) {
+  for (const width of [1920, 1440, 1280, 1201, 1200, 1024, 981, 900, 841, 840, 768, 621, 620, 412, 390, 360, 320]) {
     await page.setViewportSize({ width, height: 800 });
+    const footerFits = await page.locator('footer').evaluate(footer => {
+      const [author, contributors] = footer.querySelectorAll('.developer-credit a');
+      return footer.scrollWidth <= footer.clientWidth + 1
+        && author.getBoundingClientRect().top === contributors.getBoundingClientRect().top
+        && [...footer.querySelectorAll('.footer-links a')].every(link => link.offsetHeight <= parseFloat(getComputedStyle(link).lineHeight));
+    });
+    assert.ok(footerFits, 'Overflow or unexpected footer wrapping at ' + width);
     const ok = await page.evaluate(() => {
       const action = document.querySelector('.hero-download');
       const label = document.createRange();
@@ -255,11 +279,8 @@ try {
   await phone.tap('.viewer-bar button');
   await phone.setViewportSize({width: 390, height: 844});
   assert.equal(await phone.evaluate(() => document.getAnimations().length), 0);
-  const credit = phone.locator('.developer-credit').getByRole('link', { name: /\S/ }).first();
-  assert.match(await credit.innerText(), /\S/);
-  assert.equal(await credit.getAttribute('href'), 'https://delroy-pires.vercel.app/');
-  await credit.scrollIntoViewIfNeeded();
-  assert.ok(await visible(credit));
+  await checkFooterCredit(phone, true);
+  assert.ok(await visible(phone.locator('.developer-credit')));
   await phone.tap('.back-top');
   assert.ok(await visible(phone.locator('.site-head')));
   await phone.setViewportSize({width: 720, height: 375});
