@@ -288,6 +288,23 @@ try {
   assert.ok(await visible(phone.locator('.hero-download')));
   await phone.close();
   await checkDownloads(browser, url, audit);
+  const keys = await browser.newPage({ viewport: {width: 1366, height: 768} });
+  keys.on('pageerror', error => issues.push(error.message));
+  const downloadsUrl = new URL('downloads/', url).href;
+  await keys.goto(downloadsUrl);
+  await keys.waitForSelector('[data-device=marble]');
+  await keys.focus('.device-search input');
+  await keys.keyboard.press('1');
+  assert.equal(keys.url(), downloadsUrl);
+  await keys.locator('.device-search input').blur();
+  await keys.keyboard.press('1');
+  await keys.waitForURL(url);
+  assert.equal(new URL(keys.url()).pathname, '/');
+  await keys.keyboard.press('2');
+  await keys.waitForURL(url + '#screenshots');
+  await keys.keyboard.press('3');
+  await keys.waitForURL(downloadsUrl);
+  await keys.close();
   assert.deepEqual(issues, []);
   console.log('Passed layout, keyboard, theme, gallery, accessibility and reduced-effects checks.');
 } finally {

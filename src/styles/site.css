@@ -7,6 +7,16 @@
   font-display: swap;
   src: url("/fonts/lexend-variable.woff2") format("woff2");
 }
+/* Cross-document fade between the home page and Downloads. */
+@view-transition { navigation: auto }
+::view-transition-old(root), ::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(.2, 0, 0, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none }
+}
+
 :root {
   /* Keep the same page width when a dialog or the mobile menu locks scrolling. */
   scrollbar-gutter: stable;
