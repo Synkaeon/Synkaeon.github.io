@@ -23,7 +23,10 @@ const links = [
     <title>{title}</title>
     <meta name="description" content={description}/>
     {downloads && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"/>
     <link rel="icon" href="/icon.svg" type="image/svg+xml"/>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+    <link rel="manifest" href="/site.webmanifest"/>
     <link rel="preload" as="font" type="font/woff2" href="/fonts/lexend-variable.woff2" crossorigin/>
     <script is:inline>
       // Resolve the initial theme before the first paint, even without storage.
