@@ -7,7 +7,10 @@ const releases = all('article[data-device]');
 const sheet = document.querySelector<HTMLDialogElement>('#device-sheet')!;
 const sidebar = document.querySelector<HTMLElement>('.device-picker')!;
 const options = document.querySelector<HTMLElement>('.picker-options')!;
+const controls = document.querySelector<HTMLElement>('.picker-controls')!;
 const search = document.querySelector<HTMLInputElement>('.device-search input')!;
+const vendorButtons = all<HTMLButtonElement>('.vendor-chip');
+let activeVendor = '';
 
 const narrow = matchMedia('(max-width: 900px)');
 
@@ -52,31 +55,45 @@ window.addEventListener('hashchange', showRelease);
 showRelease();
 
 function filterDevices() {
-  const terms = search.value.trim().toLowerCase().split(/\s+/);
+  const terms = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   for (const option of items) {
     const label = option.textContent!.toLowerCase();
-    option.hidden = !terms.every(term => label.includes(term));
+    const matchesVendor = !activeVendor || option.dataset.vendor === activeVendor;
+    option.hidden = !matchesVendor || !terms.every(term => label.includes(term));
   }
   document.querySelector<HTMLElement>('.no-match')!.hidden = items.some(item => !item.hidden);
 }
 
-// Move the same links and search field between the sidebar and native modal.
+function selectVendor(vendor: string) {
+  activeVendor = vendor;
+  for (const button of vendorButtons) {
+    button.setAttribute('aria-pressed', String((button.dataset.vendor ?? '') === vendor));
+  }
+  filterDevices();
+}
+
+// Move the same links, search and vendor filter between the sidebar and native modal.
 function placePicker() {
   if (sheet.open) sheet.close();
   const target = narrow.matches ? sheet : sidebar;
-  target.append(search.closest('label')!, options);
+  target.append(controls, options);
   search.value = '';
-  filterDevices();
+  selectVendor('');
 }
 placePicker();
 narrow.addEventListener('change', placePicker);
 search.addEventListener('input', filterDevices);
+controls.addEventListener('click', event => {
+  const button = event.target instanceof Element
+    ? event.target.closest<HTMLButtonElement>('.vendor-chip') : null;
+  if (button) selectVendor(button.dataset.vendor ?? '');
+});
 options.addEventListener('click', event => {
   if (sheet.open && event.target instanceof Element && event.target.closest('a')) sheet.close();
 });
 sheet.addEventListener('close', () => {
   search.value = '';
-  filterDevices();
+  selectVendor('');
 });
 
 const copyStatus = document.querySelector<HTMLElement>('.copy-status')!;

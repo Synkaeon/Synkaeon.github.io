@@ -37,6 +37,29 @@ export interface Device {
   changelog: string;
 }
 
+// Display names for the OEM field, including brands with non-title-case styling.
+// Unknown or missing values fall back to a readable label or "Others".
+const vendorNames: Record<string, string> = {
+  alcatel: 'Alcatel', asus: 'ASUS', blackview: 'Blackview', blu: 'BLU', cubot: 'Cubot',
+  doogee: 'Doogee', essential: 'Essential', fairphone: 'Fairphone', google: 'Google',
+  hmc: 'HMD', hmd: 'HMD', honor: 'HONOR', htc: 'HTC', huawei: 'Huawei', infinix: 'Infinix',
+  itel: 'itel', lenovo: 'Lenovo', lg: 'LG', meizu: 'Meizu', micronics: 'Micronics',
+  motorola: 'Motorola', nokia: 'Nokia', nothing: 'Nothing', nubia: 'Nubia', oneplus: 'OnePlus',
+  oppo: 'OPPO', oukitel: 'Oukitel', prestigio: 'Prestigio', realme: 'realme', samsung: 'Samsung',
+  sharp: 'Sharp', sony: 'Sony', tcl: 'TCL', tecno: 'Tecno', ulefone: 'Ulefone',
+  umidigi: 'UMIDIGI', unihertz: 'Unihertz', vivo: 'vivo', wiko: 'Wiko', xiaomi: 'Xiaomi',
+  zte: 'ZTE',
+};
+
+export function vendorLabel(oem: string) {
+  const key = oem.trim().toLowerCase();
+  if (!key || ['generic', 'other', 'others', 'unbranded', 'unknown'].includes(key)) return 'Others';
+  if (/^lineage(?:\.?os)?$/.test(key)) return 'LineageOS';
+  if (vendorNames[key]) return vendorNames[key];
+  return key.split(/[\s_-]+/).filter(Boolean)
+    .map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
+}
+
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 // Retry server errors a few times; 404s fail fast (missing files are normal).

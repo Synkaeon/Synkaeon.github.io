@@ -40,6 +40,26 @@ export async function checkDownloads(browser, url, audit) {
     a.name.localeCompare(b.name, 'en', { sensitivity: 'base', numeric: true }));
   const expectedCodes = alphabetical.map(device => device.code);
   assert.deepEqual(await visibleCodes(page), expectedCodes);
+  const vendorNames = await page.locator('.vendor-chip').allTextContents();
+  assert.equal(vendorNames[0], 'All');
+  for (const vendor of ['Motorola', 'Xiaomi', 'itel']) assert.ok(vendorNames.includes(vendor), vendor);
+  await page.click('.vendor-chip[data-vendor=Xiaomi]');
+  assert.equal(await page.locator('.vendor-chip[data-vendor=Xiaomi]').getAttribute('aria-pressed'), 'true');
+  const xiaomiCodes = await visibleCodes(page);
+  assert.ok(xiaomiCodes.includes('marble'));
+  assert.ok(!xiaomiCodes.includes('mona'));
+  await page.fill('.device-search input', 'POCO F5');
+  assert.deepEqual(await visibleCodes(page), ['marble']);
+  await page.click('.vendor-chip[data-vendor=Motorola]');
+  assert.equal(await page.locator('.picker-options a:visible').count(), 0);
+  await page.fill('.device-search input', '');
+  const motorolaCodes = await page.locator('.picker-options [data-code]').evaluateAll(links =>
+    links.filter(link => link.dataset.vendor === 'Motorola').map(link => link.dataset.code));
+  assert.deepEqual(await visibleCodes(page), motorolaCodes);
+  assert.ok(motorolaCodes.includes('mona'));
+  await page.click('.vendor-chip[data-vendor=""]');
+  assert.equal(await page.locator('.vendor-chip[data-vendor=""]').getAttribute('aria-pressed'), 'true');
+  assert.deepEqual(await visibleCodes(page), expectedCodes);
   for (const [code, name] of Object.entries({
     marble: 'POCO F5', mona: 'Moto G Stylus (2025)', mumba: 'Moto G57 Power',
     munch: 'POCO F4', myron: 'POCO F8 Ultra', S666LN: 'itel RS4',
@@ -149,7 +169,8 @@ export async function checkDownloads(browser, url, audit) {
     await page.click('[data-view=latest]');
     await page.waitForSelector('[data-device=mumba] .rom-action');
     assert.ok(await page.evaluate(()=>[...document.querySelectorAll(
-      '.site-head,.catalogue,.mobile-picker,.view-links,.view-links a,.checksums,.checksums code'
+      '.site-head,.catalogue,.mobile-picker,.view-links,.view-links a,.checksums,.checksums code,'+
+      '.device-picker,.picker-controls,.device-search,.vendor-filter,.picker-options'
     )].every(el=>el.scrollWidth<=el.clientWidth+1)), 'Overflow at '+width);
   }
   await page.close();
@@ -166,6 +187,11 @@ export async function checkDownloads(browser, url, audit) {
   await phone.tap('.mobile-picker');
   await phone.waitForSelector('#device-sheet[open]');
   assert.deepEqual(await visibleCodes(phone), expectedCodes);
+  await phone.tap('#device-sheet .vendor-chip[data-vendor=Motorola]');
+  const motoCodes = await visibleCodes(phone);
+  assert.ok(motoCodes.includes('mumba'));
+  assert.ok(!motoCodes.includes('marble'));
+  await phone.tap('#device-sheet .vendor-chip[data-vendor=""]');
   await phone.tap('#device-sheet [data-code=mumba]');
   await phone.waitForSelector('[data-device=mumba] [data-panel=latest]');
   await phone.tap('[data-view=recovery]');

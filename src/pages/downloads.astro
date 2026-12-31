@@ -3,13 +3,15 @@ import { getImage } from 'astro:assets';
 import { Archive, CalendarDays, Check, ChevronDown, Download, FileBox, HardDrive, Layers, ListChecks, Package, Search, ShieldCheck, Smartphone, X } from 'lucide-react';
 import Site from '../components/Site.astro';
 import Checksums from '../components/Checksums.astro';
-import { catalogue } from '../ota';
+import { catalogue, vendorLabel } from '../ota';
 import fold from '../assets/fold.png';
 import '../styles/downloads.css';
 
 const defaultDevice = 'marble'; // POCO F5
 const modelNames = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
 const pickerDevices = [...catalogue].sort((a, b) => modelNames.compare(a.name, b.name));
+const vendors = [...new Set(catalogue.map(({oem}) => vendorLabel(oem)))]
+  .sort((a, b) => a === 'Others' ? 1 : b === 'Others' ? -1 : modelNames.compare(a, b));
 
 const art = await getImage({ src: fold, width: 848, height: 640, fit: 'cover', format: 'webp', quality: 84 });
 const views = [
@@ -33,19 +35,27 @@ const views = [
     <div class="browser-grid">
       <aside class="device-picker" aria-label="Choose a device">
         <h2>Devices</h2>
-        <label class="device-search">
-          <Search size={19}/>
-          <input type="search" placeholder="Find a device" aria-label="Search by device or codename" autocomplete="off"/>
-        </label>
+        <div class="picker-controls">
+          <label class="device-search">
+            <Search size={19}/>
+            <input type="search" placeholder="Find a device" aria-label="Search by device or codename" autocomplete="off"/>
+          </label>
+          <div class="vendor-filter" role="group" aria-label="Filter by vendor">
+            <button type="button" class="vendor-chip" data-vendor="" aria-pressed="true">All</button>
+            {vendors.map(vendor => (
+              <button type="button" class="vendor-chip" data-vendor={vendor} aria-pressed="false">{vendor}</button>
+            ))}
+          </div>
+        </div>
         <div class="picker-options">
-          {pickerDevices.map(({name, code, alias}) => (
-            <a data-code={code} href={'#'+code}>
+          {pickerDevices.map(({name, code, alias, oem}) => (
+            <a data-code={code} data-vendor={vendorLabel(oem)} href={'#'+code}>
               <span class="mini-phone" aria-hidden="true"><img src={art.src} width="32" height="60" alt="" /></span>
               <span>{name}<small>{code}{alias && <span class="model-alias"> · {alias}</span>}</small></span>
               <Check size={18} className="picked" aria-hidden="true"/>
             </a>
           ))}
-          <p class="no-match" role="status" hidden>No devices found. Try a model name or codename.</p>
+          <p class="no-match" role="status" hidden>No devices found. Try another vendor, model name or codename.</p>
         </div>
       </aside>
       <section class="build-browser" aria-label="Device releases">
