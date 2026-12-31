@@ -111,7 +111,7 @@ try {
   assert.equal(await page.locator('h1 em').evaluate(el => getComputedStyle(el).color), 'rgb(84, 62, 177)');
   const download = page.getByRole('link', { name: 'Get Synkaeon', exact: true });
   assert.equal(await download.locator('svg').count(), 0);
-  assert.equal(await page.getByRole('heading', { level: 1, name: 'What is Synkaeon?' }).count(), 1);
+  assert.equal(await page.getByRole('heading', { level: 1, name: 'Meet Synkaeon' }).count(), 1);
   const intro = await page.locator('.intro p').textContent();
   assert.match(intro, /custom Android ROM/);
   assert.doesNotMatch(intro, /Android \d+/);
