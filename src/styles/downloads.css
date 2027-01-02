@@ -239,6 +239,18 @@ body:has(> .catalogue) { display: flex; flex-direction: column; min-height: 100s
 }
 @media (max-width: 980px) {
   .picker-controls { grid-template-columns: minmax(0, 1fr); margin-block: 20px 24px }
+  .vendor-filter {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, transparent, black var(--start, 0px),
+      black calc(100% - var(--end, 0px)), transparent);
+  }
+  .vendor-filter.can-scroll-left { --start: 22px }
+  .vendor-filter.can-scroll-right { --end: 22px }
+  .vendor-filter:has(:focus-visible) { mask-image: none }
+  .vendor-chip { flex: none; white-space: nowrap }
+  .vendor-chip:focus-visible { outline-color: currentColor; outline-offset: -4px }
   .view-links a { font-size: 14px }
   .rom-facts { gap: 16px }
 }
@@ -290,15 +302,12 @@ body:has(> .catalogue) { display: flex; flex-direction: column; min-height: 100s
 }
 @media (max-width: 444px) {
   .vendor-chip span { display: none }
-  .vendor-filter { justify-content: space-between }
-  .vendor-chip { flex: auto; justify-content: center; padding-inline: 6px }
+  .vendor-chip { padding-inline: 14px }
 }
 @media (max-width: 380px) {
   .rom-content { padding: 20px }
   .device-card { grid-template-columns: 58px minmax(0, 1fr); padding: 14px; column-gap: 12px }
   .card-heading h2 { font-size: 18px }
-  .vendor-filter { gap: 4px }
-  .vendor-chip { font-size: 12px; padding-inline: 4px }
   .card-details dd { font-size: 13px }
   .rom-facts { gap: 8px 12px }
   .view-links a { font-size: 12px }

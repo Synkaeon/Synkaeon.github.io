@@ -9,6 +9,7 @@ const browser = document.querySelector<HTMLElement>('.build-browser')!;
 const unavailable = document.querySelector<HTMLElement>('.unavailable')!;
 const search = document.querySelector<HTMLInputElement>('.device-search input')!;
 const vendorButtons = all<HTMLButtonElement>('.vendor-chip');
+const vendorFilter = document.querySelector<HTMLElement>('.vendor-filter')!;
 const results = document.querySelector<HTMLElement>('.picker-options')!;
 const noMatch = document.querySelector<HTMLElement>('.no-match')!;
 const allowMotion = matchMedia('(prefers-reduced-motion: no-preference)');
@@ -104,12 +105,33 @@ function filterDevices() {
   document.getElementById('result-count')!.textContent = count === 1 ? '1 device' : count + ' devices';
 }
 
+function updateVendorEdges() {
+  const { scrollLeft, scrollWidth, clientWidth } = vendorFilter;
+  vendorFilter.classList.toggle('can-scroll-left', scrollLeft > 1);
+  vendorFilter.classList.toggle('can-scroll-right', scrollWidth - clientWidth - scrollLeft > 1);
+}
+
+vendorFilter.addEventListener('scroll', updateVendorEdges);
+new ResizeObserver(updateVendorEdges).observe(vendorFilter);
+document.fonts.ready.then(updateVendorEdges);
+
 function selectVendor(vendor: string) {
   activeVendor = vendor;
   for (const button of vendorButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.vendor === vendor));
   }
   filterDevices();
+  if (vendorFilter.scrollWidth > vendorFilter.clientWidth) {
+    // Only move the filter row, leaving the page at its current scroll position.
+    const chip = vendorFilter.querySelector('[aria-pressed=true]')!.getBoundingClientRect();
+    const row = vendorFilter.getBoundingClientRect();
+    if (chip.left < row.left + 22 || chip.right > row.right - 22) {
+      vendorFilter.scrollBy({
+        left: chip.left - row.left + (chip.width - row.width) / 2,
+        behavior: allowMotion.matches ? 'smooth' : 'instant',
+      });
+    }
+  }
 }
 
 search.addEventListener('input', filterDevices);

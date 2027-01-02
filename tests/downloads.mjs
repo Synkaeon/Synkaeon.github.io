@@ -55,9 +55,15 @@ async function checkLayout(page, width, columns) {
   const overflow = await page.evaluate(() => [...document.querySelectorAll(
     '.site-head,.catalogue,.build-browser,.build-browser h1,.view-links,.view-links a,.rom-actions,.checksums,.checksums code,' +
     '.device-picker,.picker-controls,.device-search,.vendor-filter,.picker-options,.device-card,.card-details,.card-heading,.file-list,footer'
-  )].filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.className));
+  )].filter(el => el.scrollWidth > el.clientWidth + 1 &&
+    !(el.matches('.vendor-filter') && innerWidth <= 980 && getComputedStyle(el).overflowX === 'auto'))
+    .map(el => el.className));
   assert.deepEqual(overflow, [], 'Overflow at ' + width + ': ' + overflow.join(', '));
   if (columns) {
+    if (width <= 980) {
+      const rows = await page.locator('.vendor-chip').evaluateAll(chips => new Set(chips.map(c => c.offsetTop)).size);
+      assert.equal(rows, 1, 'Single brand row at ' + width);
+    }
     const firstRow = await page.locator('.device-card:visible').evaluateAll(cards =>
       cards.filter(el => el.offsetTop === cards[0].offsetTop).length);
     assert.equal(firstRow, columns, 'Card grid at ' + width);
@@ -440,6 +446,19 @@ export async function checkDownloads(browser, url, audit) {
   assert.equal(await phone.locator('.rom-actions a:visible, .file-action:visible').count(), 0);
   assert.deepEqual(await visibleCodes(phone), expectedCodes);
   await audit(phone, 'mobile device catalogue');
+  const filters = phone.locator('.vendor-filter');
+  const cardsTop = (await phone.locator('.picker-options').boundingBox()).y;
+  await phone.waitForSelector('.vendor-filter.can-scroll-right:not(.can-scroll-left)');
+  // Activate without Playwright scrolling the button into view for us.
+  await phone.locator('.vendor-chip').last().evaluate(button => button.click());
+  await phone.waitForSelector('.vendor-filter.can-scroll-left:not(.can-scroll-right)');
+  assert.ok(await filters.evaluate(row =>
+    row.querySelector('[aria-pressed=true]').getBoundingClientRect().right <= row.getBoundingClientRect().right + 1));
+  assert.equal((await phone.locator('.picker-options').boundingBox()).y, cardsTop);
+  await phone.emulateMedia({ reducedMotion: 'reduce' });
+  await phone.locator('.vendor-chip').first().evaluate(button => button.click());
+  assert.equal(await filters.evaluate(row => row.scrollLeft), 0);
+  await phone.emulateMedia({ reducedMotion: 'no-preference' });
   await phone.tap('.vendor-chip[data-vendor=Motorola]');
   assert.deepEqual(await visibleCodes(phone), motorolaCodes);
   // A missing photo must not hide the model or prevent selecting its build.
