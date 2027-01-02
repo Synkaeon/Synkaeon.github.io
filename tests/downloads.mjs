@@ -1,9 +1,15 @@
 import assert from 'node:assert/strict';
+import { androidVersion } from '../src/android.ts';
 
 const visibleCodes = page => page.locator('.picker-options a:visible')
   .evaluateAll(links => links.map(link => link.dataset.code));
 
 export async function checkDownloads(browser, url, audit) {
+  assert.equal(androidVersion('Synkaeon-17.0-20270101-creek-1.0-Official.zip'), '17');
+  assert.equal(androidVersion('Synkaeon-18.1-20280101-example-2.0-Official.zip'), '18.1');
+  assert.equal(androidVersion('Synkaeon-19-20290101-example-3.0-Official.zip'), '19');
+  assert.equal(androidVersion('Synkaeon-20270101-creek-1.0-Official.zip'), undefined);
+  assert.equal(androidVersion('other.zip'), undefined);
   const page = await browser.newPage({viewport: {width: 1366, height: 768}, colorScheme: 'light'});
   page.setDefaultTimeout(4500);
   const errors = [];

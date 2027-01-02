@@ -1,6 +1,8 @@
 ---
 import { getImage } from 'astro:assets';
-import { Archive, CalendarDays, Check, ChevronDown, Download, FileBox, HardDrive, Layers, ListChecks, Package, Search, ShieldCheck, Smartphone, X } from 'lucide-react';
+import { Archive, CalendarDays, Check, ChevronDown, Download, FileBox, HardDrive, ListChecks, Package, Search, ShieldCheck, Smartphone, X } from 'lucide-react';
+import { androidVersion } from '../android';
+import Android from '../assets/android.svg';
 import Site from '../components/Site.astro';
 import Checksums from '../components/Checksums.astro';
 import { catalogue, vendorLabel } from '../ota';
@@ -81,6 +83,7 @@ const views = [
         <span class="sr-only" role="status" id="current-view"></span>
         {catalogue.map(({name, code, alias, forum, builds, recovery, changelog}) => {
           const latest = builds[0];
+          const android = androidVersion(latest.filename);
           return (
             <article data-device={code} data-name={name} aria-label={name} hidden>
               <section data-panel="latest">
@@ -90,7 +93,7 @@ const views = [
                     <div class="rom-model">{name} <span>{code}</span></div>
                     <h2>Synkaeon {latest.version}</h2>
                     <div class="rom-facts">
-                      <span><Layers/>Android 17</span>
+                      {android && <span class="android-version"><Android fill="currentColor" aria-hidden="true"/>Android {android}</span>}
                       <span><CalendarDays/>{latest.date}</span>
                       <span><HardDrive/>{latest.size}</span>
                     </div>

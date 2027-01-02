@@ -4,7 +4,8 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const content = path => readFileSync('dist' + path, 'utf8');
 const embed = (path, mime) => 'data:' + mime + ';base64,' + readFileSync('dist' + path).toString('base64');
 const notices = ['@fontsource-variable/google-sans-flex', 'lucide-react']
-  .map(pkg => readFileSync('node_modules/' + pkg + '/LICENSE','utf8')).join('\n');
+  .map(pkg => readFileSync('node_modules/' + pkg + '/LICENSE','utf8'))
+  .concat(content('/licenses/material-symbols.txt')).join('\n');
 
 mkdirSync('../../showcase', {recursive: true});
 for (const [source, output] of [['/index.html','Synkaeon.html'], ['/downloads/index.html','Downloads.html']]) {
