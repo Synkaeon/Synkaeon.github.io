@@ -51,6 +51,8 @@ const links = [
     <link rel="manifest" href="/site.webmanifest"/>
     <link rel="preload" as="font" type="font/woff2" href="/fonts/lexend-variable.woff2" crossorigin/>
     {!downloads && <link rel="prefetch" href="/downloads/" />}
+    <!-- Opt in before Chrome checks for a transition on the incoming page. -->
+    <style is:inline>@view-transition { navigation: auto }</style>
     <script is:inline>
       // Resolve the initial theme before the first paint, even without storage.
       const root = document.documentElement;

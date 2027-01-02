@@ -8,7 +8,6 @@
   src: url("/fonts/lexend-variable.woff2") format("woff2");
 }
 /* Cross-document fade between the home page and Downloads. */
-@view-transition { navigation: auto }
 ::view-transition-old(root), ::view-transition-new(root) {
   animation-duration: 240ms;
   animation-timing-function: cubic-bezier(.2, 0, 0, 1);
