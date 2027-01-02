@@ -1,0 +1,37 @@
+---
+import { Smartphone } from 'lucide-react';
+import { deviceImageUrl } from '../ota';
+
+interface Props {
+  code: string;
+}
+---
+<span class="device-photo" aria-hidden="true">
+  <img class="device-art" src={deviceImageUrl(Astro.props.code)} alt=""
+    width="108" height="135" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+  <Smartphone strokeWidth={1.25} />
+</span>
+
+<style>
+  /* Keep the same space while loading and if GitHub cannot serve a photo. */
+  .device-photo {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+  }
+  .device-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .device-photo :global(svg) { width: 75%; height: 75%; color: var(--muted) }
+  .device-art:not([hidden]) + :global(svg) { display: none }
+  @media (prefers-reduced-motion: no-preference) {
+    .device-art { transition: opacity var(--panel-time) var(--ease) }
+    .device-art.loading { opacity: 0 }
+  }
+</style>

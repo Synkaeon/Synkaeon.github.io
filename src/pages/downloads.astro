@@ -1,101 +1,103 @@
 ---
 import { getImage } from 'astro:assets';
-import { Archive, CalendarDays, Check, ChevronDown, Download, FileBox, HardDrive, ListChecks, Package, Search, ShieldCheck, Smartphone, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Download, Search } from 'lucide-react';
 import { androidVersion } from '../android';
 import Android from '../assets/android.svg';
 import Site from '../components/Site.astro';
 import Checksums from '../components/Checksums.astro';
+import DeviceArt from '../components/DeviceArt.astro';
 import { catalogue, vendorLabel } from '../ota';
 import fold from '../assets/fold.png';
 import '../styles/downloads.css';
 
-const defaultDevice = 'marble'; // POCO F5
 const modelNames = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
-const pickerDevices = [...catalogue].sort((a, b) => modelNames.compare(a.name, b.name));
-const vendors = [...new Set(catalogue.map(({oem}) => vendorLabel(oem)))]
+const pickerDevices = catalogue.map(device => ({ ...device, vendor: vendorLabel(device.oem) }))
+  .sort((a, b) => modelNames.compare(a.name, b.name));
+const vendors = [...new Set(pickerDevices.map(device => device.vendor))]
   .sort((a, b) => a === 'Others' ? 1 : b === 'Others' ? -1 : modelNames.compare(a, b));
 
 const art = await getImage({ src: fold, width: 848, height: 640, fit: 'cover', format: 'webp', quality: 84 });
-const views = [
-  { key: 'latest', name: 'Latest', Icon: Package },
-  { key: 'recovery', name: 'Recovery', Icon: HardDrive },
-  { key: 'changelog', name: 'Changelog', Icon: ListChecks },
-  { key: 'archive', name: 'Archive', Icon: Archive },
-];
+const views = ['Latest', 'Recovery', 'Changelog', 'Archive'];
 ---
 <Site downloads title="Downloads: Synkaeon" description="Browse Synkaeon builds for supported devices, with verified checksums, recovery notes and changelogs.">
   <main id="content" class="shell catalogue">
-    <header class="catalogue-head">
-      <div>
-        <div class="catalogue-title">
-          <h1>Downloads</h1>
+    <section class="device-picker" aria-labelledby="catalogue-title">
+      <header class="catalogue-heading">
+        <h1 id="catalogue-title">Downloads</h1>
+        <p role="status" id="result-count">{pickerDevices.length} {pickerDevices.length === 1 ? 'device' : 'devices'}</p>
+      </header>
+      <div class="picker-controls">
+        <label class="device-search">
+          <Search size={22} aria-hidden="true"/>
+          <input type="search" placeholder="Model or codename" aria-label="Search by brand, model or codename" autocomplete="off"/>
+        </label>
+        <div class="vendor-filter" role="group" aria-label="Filter by vendor">
+          {['', ...vendors].map(vendor => (
+            <button type="button" class="vendor-chip" data-vendor={vendor} aria-pressed={vendor === ''}>
+              {vendor || 'All'} <span>{pickerDevices.filter(device => !vendor || device.vendor === vendor).length}</span>
+            </button>
+          ))}
         </div>
-        <p>Latest builds from the Synkaeon OTA repository, with verified checksums.</p>
       </div>
-    </header>
+      <div class="unavailable" role="alert" hidden>
+        <h2>No build available</h2>
+        <p>Choose a supported device to see its downloads.</p>
+      </div>
+      <noscript>Enable JavaScript to select a device and view its downloads.</noscript>
+      <div class="picker-options">
+        {pickerDevices.map(({name, code, alias, vendor, maintainer, builds}) => (
+          <a class="device-card" data-code={code} data-vendor={vendor} data-search={[name, code, alias, vendor].join(' ').toLowerCase()}
+            href={'#'+code}>
+            <DeviceArt code={code} />
+            <div class="card-heading">
+              <h2>{name}</h2>
+              <span class="card-code">{code}</span>
+              {alias && <span class="model-alias">{alias}</span>}
+              <ArrowUpRight size={19} aria-hidden="true"/>
+            </div>
+            <dl class="card-details">
+              <div>
+                <dt>Maintainer</dt>
+                <dd>{maintainer}</dd>
+              </div>
+              <div>
+                <dt>Latest build</dt>
+                <dd>{builds[0].date}</dd>
+              </div>
+            </dl>
+            <span class="sr-only">View builds</span>
+          </a>
+        ))}
+      </div>
+      <div class="no-match" hidden>
+        <p>No devices found. Try another brand, model or codename.</p>
+        <button type="button">Clear filters</button>
+      </div>
+    </section>
 
-    <div class="browser-grid">
-      <aside class="device-picker" aria-label="Choose a device">
-        <h2>Devices</h2>
-        <div class="picker-controls">
-          <label class="device-search">
-            <Search size={19}/>
-            <input type="search" placeholder="Find a device" aria-label="Search by device or codename" autocomplete="off"/>
-          </label>
-          <div class="vendor-filter" role="group" aria-label="Filter by vendor">
-            <button type="button" class="vendor-chip" data-vendor="" aria-pressed="true">All</button>
-            {vendors.map(vendor => (
-              <button type="button" class="vendor-chip" data-vendor={vendor} aria-pressed="false">{vendor}</button>
-            ))}
-          </div>
-        </div>
-        <div class="picker-options">
-          {pickerDevices.map(({name, code, alias, oem}) => (
-            <a data-code={code} data-vendor={vendorLabel(oem)} href={'#'+code}>
-              <span class="mini-phone" aria-hidden="true"><img src={art.src} width="32" height="60" alt="" /></span>
-              <span>{name}<small>{code}{alias && <span class="model-alias"> · {alias}</span>}</small></span>
-              <Check size={18} className="picked" aria-hidden="true"/>
-            </a>
-          ))}
-          <p class="no-match" role="status" hidden>No devices found. Try another vendor, model name or codename.</p>
-        </div>
-      </aside>
-      <section class="build-browser" aria-label="Device releases">
-        <button type="button" class="mobile-picker" data-dialog="device-sheet" aria-haspopup="dialog" aria-controls="device-sheet">
-          <Smartphone size={21} aria-hidden="true"/>
-          <span class="sr-only">Change device:</span>
-          <span class="current-model">Choose a device</span>
-          <span class="current-code" hidden></span>
-          <ChevronDown size={20} aria-hidden="true"/>
-        </button>
-        <noscript>Enable JavaScript to select a device and view its downloads.</noscript>
-        <div class="view-title unavailable" hidden>
-          <h2>No build available</h2>
-          <p>Choose a supported device to see its downloads.</p>
-        </div>
-        <div class="view-links" data-default-device={defaultDevice} role="group" aria-label="Release views" hidden>
-          {views.map(({key,name,Icon}) => (
-            <a data-view={key} href={'#'+defaultDevice+'/'+key}>
-              <Icon size={18} aria-hidden="true"/><span>{name}</span>
-            </a>
-          ))}
-        </div>
+    <div class="build-browser" hidden>
+      <a class="all-devices" href="#home"><ArrowLeft size={18} aria-hidden="true"/>All devices</a>
+      <h1 tabindex="-1"><span class="current-model"></span><span class="current-code"></span></h1>
+      <div class="view-links" role="group" aria-label="Release views">
+        {views.map(name => <a data-view={name.toLowerCase()}>{name}</a>)}
+      </div>
+      <section aria-labelledby="current-view">
         <span class="sr-only" role="status" id="current-view"></span>
         {catalogue.map(({name, code, alias, forum, builds, recovery, changelog}) => {
           const latest = builds[0];
           const android = androidVersion(latest.filename);
           return (
             <article data-device={code} data-name={name} aria-label={name} hidden>
+              <DeviceArt code={code} />
               <section data-panel="latest">
                 <div class="rom-banner">
                   <img src={art.src} width="848" height="640" class="rom-art" alt=""/>
                   <div class="rom-content">
-                    <div class="rom-model">{name} <span>{code}</span></div>
                     <h2>Synkaeon {latest.version}</h2>
                     <div class="rom-facts">
                       {android && <span class="android-version"><Android fill="currentColor" aria-hidden="true"/>Android {android}</span>}
-                      <span><CalendarDays/>{latest.date}</span>
-                      <span><HardDrive/>{latest.size}</span>
+                      <span class="build-date">{latest.date}</span>
+                      <span>{latest.size}</span>
                     </div>
                     <a class="btn rom-action" href={latest.download}>
                       <Download size={20} aria-hidden="true"/>Download ROM
@@ -103,7 +105,7 @@ const views = [
                   </div>
                 </div>
                 <div class="verify">
-                  <h3><ShieldCheck size={22}/>File verification</h3>
+                  <h3>File verification</h3>
                   <p>{latest.filename}</p>
                   <Checksums file={latest} />
                 </div>
@@ -115,12 +117,12 @@ const views = [
                 </div>
                 {recovery.length > 0 && <ul class="file-list">
                   {recovery.map(({image, link}) => (
-                    <li><FileBox/><div>{image}<small>Flash before sideloading · ships in the ROM zip</small></div>
+                    <li><div>{image}<small>Flash before sideloading · ships in the ROM zip</small></div>
                       {link && <a class="file-action" href={link} aria-label={'Download '+image}><Download size={20} aria-hidden="true"/></a>}</li>
                   ))}
                 </ul>}
                 {!recovery.length && <p class="empty">
-                  No recovery images are listed for this device yet: they ship inside the ROM zip.
+                  Recovery is not available at the moment.
                   {forum && <> Ask in the <a href={forum}>release thread</a> if you need a hand.</>}
                 </p>}
               </section>
@@ -139,7 +141,7 @@ const views = [
                 <div class="view-title"><h2>Archive</h2><p>Previous builds for {name}</p></div>
                 <ul class="file-list">
                   {builds.slice(1).map(file => (
-                    <li><Archive/><div>Synkaeon {file.version}<small>{file.date} · {file.size}</small></div></li>
+                    <li><div>Synkaeon {file.version}<small>{file.date} · {file.size}</small></div></li>
                   ))}
                 </ul>
                 {builds.length < 2 && <p class="empty">No archived builds yet: Synkaeon {latest.version} is the first release.</p>}
@@ -149,10 +151,6 @@ const views = [
         })}
       </section>
     </div>
-    <dialog id="device-sheet" aria-labelledby="picker-heading">
-      <form method="dialog"><button class="icon-button" aria-label="Close device picker"><X/></button></form>
-      <h2 id="picker-heading">Choose a device</h2>
-    </dialog>
     <div role="status" class="copy-status"></div>
   </main>
   <script src="../downloads.ts"></script>

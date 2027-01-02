@@ -94,12 +94,6 @@ document.addEventListener('keydown', e => {
   link.click();
 });
 
-document.querySelectorAll<HTMLElement>('[data-dialog]').forEach(trigger => {
-  trigger.addEventListener('click', event => {
-    event.preventDefault();
-    get<HTMLDialogElement>('#'+trigger.dataset.dialog).showModal();
-  });
-});
 document.querySelectorAll('dialog').forEach(dialog => {
   dialog.addEventListener('click', e => {
     if (e.target !== dialog) return;

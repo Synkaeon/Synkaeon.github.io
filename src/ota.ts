@@ -1,5 +1,5 @@
-// Device, build and changelog data from the Synkaeon OTA repository, baked
-// into the pages at build time: the browser never fetches device data.
+// Device, build and changelog data are baked into the pages at build time.
+// Only the decorative phone pictures are loaded directly from the OTA branch.
 //
 // In CI the workflow checks the OTA repo out to ./ota and the build reads it
 // from disk. Locally, a clone at ./ota (git clone --depth 1
@@ -10,7 +10,10 @@ import path from 'node:path';
 
 const REPO = 'Synkaeon/OTA';
 const BRANCH = 'cnb';
+const RAW = `https://raw.githubusercontent.com/${REPO}/${BRANCH}`;
 const OTA_DIR = process.env.OTA_DIR ?? 'ota';
+
+export const deviceImageUrl = (code: string) => `${RAW}/images/${encodeURIComponent(code)}.webp`;
 
 export interface RomFile {
   filename: string;
@@ -30,6 +33,7 @@ export interface Device {
   alias: string;
   code: string;
   oem: string;
+  maintainer: string;
   maintained: boolean;
   forum: string;
   builds: Build[];
@@ -101,7 +105,7 @@ function diskSource(dir: string): Source {
 }
 
 function httpSource(): Source {
-  const raw = (file: string) => request(`https://raw.githubusercontent.com/${REPO}/${BRANCH}/${file}`);
+  const raw = (file: string) => request(`${RAW}/${file}`);
   return {
     codes: async () => {
       const listing = await (await request(
@@ -155,8 +159,10 @@ function modelName(label: string, oem: string) {
       .replace(/\bstylus\b/i, 'Stylus').replace(/\bpower\b/i, 'Power')
       .replace(/ - (\d{4})$/, ' ($1)');
   }
-  // The OTA files leave the brand out, such as "11T".
-  if (oem === 'xiaomi' && !/^(xiaomi|redmi|poco|mi)\b/i.test(name)) return 'Xiaomi ' + name;
+  // Some OTA profiles only give the model, such as Xiaomi "11T" or REDMI "15".
+  if ((oem === 'xiaomi' || oem === 'redmi') && !/^(xiaomi|redmi|poco|mi)\b/i.test(name)) {
+    return vendorLabel(oem) + ' ' + name;
+  }
   return name.replace(/^poco\b/i, 'POCO').replace(/^redmi\b/i, 'REDMI');
 }
 
@@ -169,7 +175,7 @@ async function loadDevice(code: string): Promise<Device | null> {
   const profile = firstResponse(info);
   if (typeof profile?.device !== 'string' || !profile.device.trim()) return null;
   const release = firstResponse(builds);
-  const oem = String(profile.oem ?? '').toLowerCase();
+  const oem = String(profile.oem ?? '').trim().toLowerCase();
   const [name, ...aliases] = profile.device.split('/').map(label => label.trim())
     .filter(Boolean).map(label => modelName(label, oem));
   if (!name) return null;
@@ -179,6 +185,7 @@ async function loadDevice(code: string): Promise<Device | null> {
     alias: aliases.join(' / '),
     code,
     oem,
+    maintainer: String(profile.maintainer ?? '').trim() || 'Not listed',
     maintained: profile.currently_maintained !== false,
     forum: String(profile.forum ?? ''),
     builds: release?.download && release?.filename ? [{

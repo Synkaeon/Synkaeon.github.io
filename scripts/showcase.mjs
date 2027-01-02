@@ -1,4 +1,4 @@
-// Export the built page for offline design reviews. No server or CDN required.
+// Export the built page for offline design reviews. Device cards work without remote photos.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 
 const content = path => readFileSync('dist' + path, 'utf8');

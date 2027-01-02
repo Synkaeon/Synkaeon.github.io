@@ -292,7 +292,7 @@ try {
   keys.on('pageerror', error => issues.push(error.message));
   const downloadsUrl = new URL('downloads/', url).href;
   await keys.goto(downloadsUrl);
-  await keys.waitForSelector('[data-device=marble]');
+  await keys.waitForSelector('[data-code=marble]');
   await keys.focus('.device-search input');
   await keys.keyboard.press('1');
   assert.equal(keys.url(), downloadsUrl);

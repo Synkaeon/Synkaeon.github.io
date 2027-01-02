@@ -39,6 +39,8 @@
   --ease: cubic-bezier(.2, 0, 0, 1);
   --control-time: 160ms;
   --panel-time: 200ms;
+  --surface-transition: color var(--control-time) var(--ease),
+    background-color var(--control-time) var(--ease), border-color var(--control-time) var(--ease);
   color-scheme: dark;
   font-family: "Lexend", sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -427,10 +429,11 @@ dialog h2 { font-size: 36px; font-weight: 570; letter-spacing: -.04em; line-heig
 }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth }
+  :root, .community-list, .intro p, .feature p, .content-section p, .development,
+  footer, .developer-credit, .footer-links a, .developer-credit a { transition: var(--surface-transition) }
   nav > a::after { transition: transform var(--panel-time) var(--ease) }
   nav a, summary, .feature, .btn, .icon-button, .github {
-    transition: color var(--control-time) var(--ease), background-color var(--control-time) var(--ease),
-      border-color var(--control-time) var(--ease), scale var(--control-time) var(--ease);
+    transition: var(--surface-transition), scale var(--control-time) var(--ease);
   }
   .btn:active { scale: .985 }
   .icon-button:not(:disabled):active, .github:active { scale: .97 }
