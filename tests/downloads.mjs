@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { androidVersion } from '../src/android.ts';
+import { mirrorLink } from '../src/download-links.ts';
 
 const otaDir = process.env.OTA_DIR ?? 'ota';
 const pictures = 'https://raw.githubusercontent.com/Synkaeon/OTA/cnb/images/';
@@ -52,7 +53,7 @@ async function checkTabLayout(page) {
 async function checkLayout(page, width, columns) {
   await page.setViewportSize({ width, height: 844 });
   const overflow = await page.evaluate(() => [...document.querySelectorAll(
-    '.site-head,.catalogue,.build-browser,.build-browser h1,.view-links,.view-links a,.checksums,.checksums code,' +
+    '.site-head,.catalogue,.build-browser,.build-browser h1,.view-links,.view-links a,.rom-actions,.checksums,.checksums code,' +
     '.device-picker,.picker-controls,.device-search,.vendor-filter,.picker-options,.device-card,.card-details,.card-heading,.file-list,footer'
   )].filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.className));
   assert.deepEqual(overflow, [], 'Overflow at ' + width + ': ' + overflow.join(', '));
@@ -89,7 +90,7 @@ async function checkBuildPhoto(page) {
 }
 
 // When a checkout is available, check the actual file destinations without requesting them.
-function checkOtaData(code, maintainer, rom, recovery, filenames) {
+function checkOtaData(code, maintainer, rom, mirrors, recovery, filenames) {
   if (!existsSync(join(otaDir, 'devices'))) return; // Build used the HTTP source.
   const read = folder => JSON.parse(readFileSync(join(otaDir, folder, code + '.json'), 'utf8')).response[0];
   const profile = read('devices');
@@ -97,6 +98,8 @@ function checkOtaData(code, maintainer, rom, recovery, filenames) {
   const publicLink = url => url.replace(/^https:\/\/pixeldrain\.com\/api\/file\/(\w+).*$/, 'https://pixeldrain.com/u/$1');
   assert.equal(maintainer, profile.maintainer?.trim() || 'Not listed', code);
   assert.equal(rom, publicLink(build.download), code + ' ROM');
+  const mirror = mirrorLink(build.download_2, build.download);
+  assert.deepEqual(mirrors, mirror ? [['Mirror', mirror]] : [], code + ' optional mirror');
   const images = [...(profile.initial_installation_images ?? []), ...(profile.extra_images ?? [])];
   assert.deepEqual(filenames, images, code + ' preserves listed files even without download links');
   const expected = images.filter(image => profile.image_links?.[image]?.startsWith('https:'))
@@ -105,6 +108,17 @@ function checkOtaData(code, maintainer, rom, recovery, filenames) {
 }
 
 export async function checkDownloads(browser, url, audit) {
+  const primary = 'https://pixeldrain.com/api/file/example?download';
+  const alternate = 'https://mirror.example.org/rom.zip?id=123&key=a%2Bb';
+  assert.equal(mirrorLink('  ' + alternate + '  ', primary), alternate);
+  assert.equal(mirrorLink('https://MIRROR.example.org:443/rom.zip?id=123&key=a%2Bb#top', alternate), undefined);
+  for (const value of [
+    undefined, null, 42, [], '', '  ', 'not a URL', '/file', 'javascript:void(0)',
+    'http://mirror.example.org', 'https://', 'https://user:pass@example.org/rom.zip',
+    primary, 'https://pixeldrain.com/u/example',
+  ]) {
+    assert.equal(mirrorLink(value, primary), undefined, 'Ignore invalid or duplicate mirrors');
+  }
   assert.equal(androidVersion('Synkaeon-17.0-20270101-creek-1.0-Official.zip'), '17');
   assert.equal(androidVersion('Synkaeon-18.1-20280101-example-2.0-Official.zip'), '18.1');
   assert.equal(androidVersion('Synkaeon-19-20290101-example-3.0-Official.zip'), '19');
@@ -139,7 +153,7 @@ export async function checkDownloads(browser, url, audit) {
   assert.equal(await page.locator('nav [aria-current="page"]').innerText(), 'Downloads');
   assert.equal(await page.locator('a[href$="#devices"]').count(), 0);
   await page.waitForSelector('.picker-options [data-code=marble]');
-  assert.equal(await page.locator('.rom-action:visible, .file-action:visible, .view-links:visible, .unavailable:visible').count(), 0);
+  assert.equal(await page.locator('.rom-actions a:visible, .file-action:visible, .view-links:visible, .unavailable:visible').count(), 0);
   assert.deepEqual(await sharedWidths(page), desktopWidths, 'Shared desktop navigation and footer');
   await audit(page, 'device catalogue');
   for (const [width, columns] of [
@@ -180,6 +194,8 @@ export async function checkDownloads(browser, url, audit) {
     assert.equal(await label.locator('svg[aria-hidden=true]').count(), version ? 1 : 0);
     assert.match(date, /^[A-Z][a-z]+ \d{1,2}, \d{4}$/);
     const rom = await release.locator('.rom-action').getAttribute('href');
+    const mirrors = await release.locator('.mirror-action').evaluateAll(links =>
+      links.map(link => [link.textContent.trim(), link.getAttribute('href')]));
     const recovery = await release.locator('.file-action').evaluateAll(links =>
       links.map(link => [link.getAttribute('aria-label'), link.getAttribute('href')]));
     const panel = release.locator('[data-panel=recovery]');
@@ -190,7 +206,7 @@ export async function checkDownloads(browser, url, audit) {
       const support = await message.locator('a').count() ? ' Ask in the release thread if you need a hand.' : '';
       assert.equal((await message.textContent()).trim(), 'Recovery is not available at the moment.' + support);
     }
-    checkOtaData(code, maintainer, rom, recovery, files);
+    checkOtaData(code, maintainer, rom, mirrors, recovery, files);
   }
   const vendorNames = await page.locator('.vendor-chip').evaluateAll(buttons => buttons.map(b => b.dataset.vendor || 'All'));
   assert.equal(vendorNames[0], 'All');
@@ -270,14 +286,14 @@ export async function checkDownloads(browser, url, audit) {
   for (const hash of ['raphael', 'venus/recovery', 'unknown', '/latest']) {
     await page.goto(new URL('downloads/#'+hash, url).href);
     await page.waitForSelector('.unavailable');
-    assert.equal(await page.locator('.rom-action:visible, .file-action:visible, .view-links:visible').count(), 0);
+    assert.equal(await page.locator('.rom-actions a:visible, .file-action:visible, .view-links:visible').count(), 0);
   }
   await page.click('[data-code=S666LN]');
   await page.waitForSelector('[data-device=S666LN] .rom-action');
   assert.equal(await page.locator('.current-model').textContent(), 'itel RS4');
   await page.goBack();
   await page.waitForSelector('.unavailable');
-  assert.equal(await page.locator('.rom-action:visible').count(), 0);
+  assert.equal(await page.locator('.rom-actions a:visible').count(), 0);
   await page.goForward();
   await page.waitForSelector('[data-device=S666LN] .rom-action');
   await page.click('.all-devices');
@@ -308,7 +324,7 @@ export async function checkDownloads(browser, url, audit) {
     await page.click('[data-view=recovery]');
     await page.waitForSelector('[data-device="' + code + '"] [data-panel=recovery]');
     assert.equal(new URL(page.url()).hash, '#' + code + '/recovery');
-    assert.equal(await page.locator('.rom-action:visible').count(), 0);
+    assert.equal(await page.locator('.rom-actions a:visible').count(), 0);
     await page.click('.all-devices');
     await page.waitForSelector('.device-search input');
   }
@@ -374,6 +390,22 @@ export async function checkDownloads(browser, url, audit) {
   for (const width of [1440, 1280, 1024, 1023, 901, 841, 840, 768, 621, 620, 390, 320]) {
     await checkLayout(page, width);
     await checkBuildPhoto(page);
+    const actions = page.locator('.rom-actions:visible');
+    const main = await actions.locator('.rom-action').boundingBox();
+    const secondary = actions.locator('.mirror-action');
+    const hasMirror = await secondary.count() > 0;
+    const mirror = hasMirror ? await secondary.boundingBox() : null;
+    if (hasMirror) assert.ok(mirror, 'A configured mirror should be visible');
+    if (width <= 620) {
+      assert.equal(main.width, (await actions.boundingBox()).width, 'Full-width primary on mobile');
+      if (mirror) {
+        assert.equal(mirror.width, main.width);
+        assert.ok(mirror.y >= main.y + main.height, 'Mirror below primary on mobile');
+      }
+    } else if (mirror) {
+      assert.equal(mirror.y, main.y);
+      assert.ok(mirror.x >= main.x + main.width, 'Mirror beside primary on desktop');
+    }
     if (width >= 1024) {
       assert.ok(await page.locator('.checksums code:visible').evaluateAll(nodes =>
         nodes.every(code => code.clientHeight <= Math.ceil(parseFloat(getComputedStyle(code).lineHeight)))),
@@ -405,7 +437,7 @@ export async function checkDownloads(browser, url, audit) {
   await phone.waitForURL(new URL('downloads/', url).href);
   await phone.waitForSelector('.device-search input');
   assert.deepEqual(await sharedWidths(phone), mobileWidths, 'Shared mobile navigation and footer');
-  assert.equal(await phone.locator('.rom-action:visible, .file-action:visible').count(), 0);
+  assert.equal(await phone.locator('.rom-actions a:visible, .file-action:visible').count(), 0);
   assert.deepEqual(await visibleCodes(phone), expectedCodes);
   await audit(phone, 'mobile device catalogue');
   await phone.tap('.vendor-chip[data-vendor=Motorola]');
@@ -450,7 +482,7 @@ export async function checkDownloads(browser, url, audit) {
   await phone.goto(new URL('downloads/#unreleased',url).href);
   await phone.reload();
   await phone.waitForSelector('.unavailable');
-  assert.equal(await phone.locator('.rom-action:visible, .file-action:visible').count(), 0);
+  assert.equal(await phone.locator('.rom-actions a:visible, .file-action:visible').count(), 0);
   await phone.tap('[data-code=mona]');
   await phone.waitForSelector('[data-device=mona] .rom-action');
   await phone.emulateMedia({ reducedMotion: 'reduce' });

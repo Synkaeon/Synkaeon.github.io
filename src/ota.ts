@@ -7,6 +7,7 @@
 // falls back to reading the branch head over HTTP.
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
+import { mirrorLink, pageLink } from './download-links.ts';
 
 const REPO = 'Synkaeon/OTA';
 const BRANCH = 'cnb';
@@ -26,6 +27,7 @@ export interface Build extends RomFile {
   version: string;
   date: string;
   download: string;
+  mirror?: string;
 }
 
 export interface Device {
@@ -140,10 +142,6 @@ const fullDate = (seconds: number) =>
     day: 'numeric', month: 'short', year: 'numeric',
   });
 
-// The OTA files need a direct link for the Updater. Visitors get the page of the file.
-const pageLink = (url: string) =>
-  url.replace(/^https:\/\/pixeldrain\.com\/api\/file\/(\w+).*$/, 'https://pixeldrain.com/u/$1');
-
 function firstResponse(data: unknown): Record<string, unknown> | undefined {
   if (!data || typeof data !== 'object' || !('response' in data) || !Array.isArray(data.response)) return;
   const row = data.response[0];
@@ -196,6 +194,7 @@ async function loadDevice(code: string): Promise<Device | null> {
       version: String(release.version ?? '1.0'),
       date: fullDate(Number(release.timestamp)),
       download: pageLink(String(release.download)),
+      mirror: mirrorLink(release.download_2, String(release.download)),
     }] : [],
     recovery: [profile.initial_installation_images, profile.extra_images]
       .flatMap(images => Array.isArray(images) ? images.map(String) : [])

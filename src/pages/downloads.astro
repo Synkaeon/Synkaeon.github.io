@@ -99,9 +99,16 @@ const views = ['Latest', 'Recovery', 'Changelog', 'Archive'];
                       <span class="build-date">{latest.date}</span>
                       <span>{latest.size}</span>
                     </div>
-                    <a class="btn rom-action" href={latest.download}>
-                      <Download size={20} aria-hidden="true"/>Download ROM
-                    </a>
+                    <div class="rom-actions">
+                      <a class="btn rom-action" href={latest.download}>
+                        <Download size={20} aria-hidden="true"/>Download ROM
+                      </a>
+                      {latest.mirror && (
+                        <a class="btn mirror-action" href={latest.mirror}>
+                          <Download size={20} aria-hidden="true"/>Mirror
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </div>
                 <div class="verify">

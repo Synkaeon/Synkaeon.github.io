@@ -172,7 +172,11 @@ body:has(> .catalogue) { display: flex; flex-direction: column; min-height: 100s
 .rom-facts { gap: 8px 20px; font-size: 15px; color: #f5f2ff; flex-wrap: wrap }
 .rom-facts span { gap: 7px }
 .rom-facts svg { height: 21px; width: 21px }
-.rom-action { color: var(--ink); background: var(--pale); margin-top: 32px; height: 52px }
+.rom-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px }
+.rom-actions .btn { height: 52px }
+.rom-actions .btn:focus-visible { outline-color: white }
+.rom-action { color: var(--ink); background: var(--pale) }
+.mirror-action { color: white; border: 1px solid #eee7ffad; background: #160e30a6 }
 .verify { padding: 28px 4px 0; overflow-wrap: anywhere }
 .verify h3 { color: var(--text); font-size: 21px; font-weight: 550; letter-spacing: -.025em }
 .verify p { margin: 6px 0 16px; color: var(--muted); font-size: 15px }
@@ -228,6 +232,7 @@ body:has(> .catalogue) { display: flex; flex-direction: column; min-height: 100s
   .device-card:hover { background: var(--surface-up); border-color: var(--accent) }
   .file-action:hover { color: var(--on-accent); background: var(--accent) }
   .rom-action:hover { background: white }
+  .mirror-action:hover { background: #453568; border-color: white }
 }
 @media (width < 1120px) {
   .picker-options { grid-template-columns: repeat(2, minmax(0, 1fr)) }
@@ -269,7 +274,8 @@ body:has(> .catalogue) { display: flex; flex-direction: column; min-height: 100s
   .rom-facts { font-size: 13px; gap: 8px 14px }
   .rom-facts span { gap: 5px }
   .rom-facts svg { width: 18px; height: 18px }
-  .rom-action { height: 48px; width: 100%; margin-top: 24px }
+  .rom-actions { flex-direction: column; gap: 10px; margin-top: 24px }
+  .rom-actions .btn { height: 48px; width: 100% }
   .verify { padding: 24px 0 0 }
   .verify p { font-size: 14px }
   .checksums > div { display: block; position: relative; padding: 12px 54px 12px 16px }
@@ -278,7 +284,7 @@ body:has(> .catalogue) { display: flex; flex-direction: column; min-height: 100s
   .copy-hash { position: absolute; right: 6px; top: calc(50% - 22px) }
   .file-list li { padding: 16px; gap: 12px; font-size: 16px; position: relative }
   .file-action::after { content: ''; position: absolute; inset: 0 }
-  .file-action:active, .rom-action:active { background: var(--accent); color: var(--on-accent) }
+  .file-action:active, .rom-actions .btn:active { background: var(--accent); color: var(--on-accent) }
   .file-list small { font-size: 13px }
   .release-notes section { padding: 20px }
 }
